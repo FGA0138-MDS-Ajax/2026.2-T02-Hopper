@@ -782,3 +782,208 @@ describe('remarcação de aula (CT08, RF15)', () => {
     expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
   });
 });
+
+const MS_POR_HORA = 60 * 60 * 1000;
+
+function cancelar(
+  usuario: UsuarioDeTeste,
+  aulaId: string,
+  corpo: Record<string, unknown> = { motivo: 'Imprevisto de saúde' },
+): request.Test {
+  return request(app)
+    .patch(`/api/v1/aulas/${aulaId}/cancelar`)
+    .set(autorizado(usuario.token))
+    .send(corpo);
+}
+
+async function confirmarAula(
+  usuario: UsuarioDeTeste = aluno,
+  quando = horario(2, 9),
+): Promise<string> {
+  const aulaId = await solicitarEObterId(usuario, quando);
+  const resposta = await aceitar(professor, aulaId);
+  if (resposta.status !== 200) throw new Error(JSON.stringify(resposta.body));
+  return aulaId;
+}
+
+/** Leva a aula para um horário relativo a agora, direto no banco (a API não aceita datas passadas). */
+async function moverAula(aulaId: string, horasAPartirDeAgora: number): Promise<void> {
+  const inicio = new Date(Date.now() + horasAPartirDeAgora * MS_POR_HORA);
+  await prisma.aula.update({
+    where: { id: aulaId },
+    data: { inicio, fim: new Date(inicio.getTime() + MS_POR_HORA) },
+  });
+}
+
+describe('cancelamento de aula (CT09, RF16)', () => {
+  it('aluno cancela aula confirmada: grava o motivo, avisa o professor e libera o horário', async () => {
+    const aulaId = await confirmarAula();
+
+    const resposta = await cancelar(aluno, aulaId);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body).toMatchObject({
+      status: 'CANCELADA',
+      motivoCancelamento: 'Imprevisto de saúde',
+    });
+    const ultimo = resposta.body.historico[resposta.body.historico.length - 1];
+    expect(ultimo).toMatchObject({
+      status: 'CANCELADA',
+      motivo: 'Imprevisto de saúde',
+      autorId: aluno.id,
+    });
+    const aviso = await prisma.notificacao.findFirstOrThrow({
+      where: { usuarioId: professor.id, tipo: 'CANCELAMENTO' },
+    });
+    expect(aviso.aulaId).toBe(aulaId);
+    expect(aviso.mensagem).toContain('Motivo: Imprevisto de saúde');
+
+    const perfil = await request(app).get(`/api/v1/professores/${professorId}`);
+    expect(perfil.body.horariosLivres.map((item: { inicio: string }) => item.inicio)).toContain(
+      horario(2, 9).inicio,
+    );
+    // O horário liberado pode ser solicitado e confirmado de novo.
+    const novo = await solicitarEObterId(outroAluno);
+    expect((await aceitar(professor, novo)).status).toBe(200);
+  });
+
+  it('professor cancela aula confirmada ou remarcada e o aluno é avisado', async () => {
+    const confirmada = await confirmarAula(aluno, horario(2, 9));
+    const remarcada = await confirmarAula(aluno, horario(2, 10));
+    await prisma.aula.update({ where: { id: remarcada }, data: { status: 'REMARCADA' } });
+
+    expect((await cancelar(professor, confirmada)).status).toBe(200);
+    const resposta = await cancelar(professor, remarcada);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.status).toBe('CANCELADA');
+    const avisos = await prisma.notificacao.findMany({
+      where: { usuarioId: aluno.id, tipo: 'CANCELAMENTO' },
+    });
+    expect(avisos).toHaveLength(2);
+  });
+
+  it('o aluno desiste do pedido ainda pendente, mas o professor não cancela pedido', async () => {
+    const pedido = await solicitarEObterId(aluno);
+
+    const doProfessor = await cancelar(professor, pedido);
+    expect(doProfessor.status).toBe(403);
+
+    const doAluno = await cancelar(aluno, pedido, { motivo: 'Mudei de planos' });
+    expect(doAluno.status).toBe(200);
+    expect(doAluno.body.status).toBe('CANCELADA');
+  });
+
+  it('exige motivo entre 3 e 300 caracteres e não altera a aula quando ele é inválido', async () => {
+    const aulaId = await confirmarAula();
+
+    for (const corpo of [{}, { motivo: '' }, { motivo: '  ab  ' }, { motivo: 'x'.repeat(301) }]) {
+      const resposta = await cancelar(aluno, aulaId, corpo);
+      expect(resposta.status).toBe(422);
+    }
+
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: aulaId } });
+    expect(estado.status).toBe('CONFIRMADA');
+    expect(estado.motivoCancelamento).toBeNull();
+  });
+
+  it('nega a terceiros, exige login, responde 404 e não cancela duas vezes', async () => {
+    const aulaId = await confirmarAula();
+
+    expect((await cancelar(outroAluno, aulaId)).status).toBe(403);
+    expect((await cancelar(outroProfessor, aulaId)).status).toBe(403);
+    expect(
+      (await request(app).patch(`/api/v1/aulas/${aulaId}/cancelar`).send({ motivo: 'Teste' }))
+        .status,
+    ).toBe(401);
+    expect((await cancelar(aluno, '11111111-1111-4111-8111-111111111111')).status).toBe(404);
+
+    expect((await cancelar(aluno, aulaId)).status).toBe(200);
+    const repetido = await cancelar(aluno, aulaId);
+    expect(repetido.status).toBe(400);
+    expect(repetido.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+
+  it('não cancela aula recusada', async () => {
+    const pedido = await solicitarEObterId(aluno);
+    await recusar(professor, pedido);
+
+    const resposta = await cancelar(aluno, pedido);
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+});
+
+describe('aulas realizadas (RF17)', () => {
+  it('ao listar, a aula confirmada que já terminou vira REALIZADA, sem autor no histórico', async () => {
+    const passada = await confirmarAula(aluno, horario(2, 9));
+    const futura = await confirmarAula(aluno, horario(2, 10));
+    const pedidoVencido = await solicitarEObterId(aluno, horario(2, 14));
+    await moverAula(passada, -3);
+    await moverAula(pedidoVencido, -5);
+
+    const lista = await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    expect(lista.status).toBe(200);
+    const status = Object.fromEntries(
+      lista.body.itens.map((item: { id: string; status: string }) => [item.id, item.status]),
+    );
+    expect(status).toEqual({
+      [passada]: 'REALIZADA',
+      [futura]: 'CONFIRMADA',
+      // Pedido que nunca foi confirmado não vira aula realizada.
+      [pedidoVencido]: 'SOLICITADA',
+    });
+    const historico = await prisma.historicoStatus.findMany({
+      where: { aulaId: passada, status: 'REALIZADA' },
+    });
+    expect(historico).toHaveLength(1);
+    expect(historico[0].autorId).toBeNull();
+  });
+
+  it('o detalhe também marca a aula, sem repetir o histórico, e mantém o contato liberado', async () => {
+    const aulaId = await confirmarAula();
+    await moverAula(aulaId, -3);
+
+    const primeira = await request(app)
+      .get(`/api/v1/aulas/${aulaId}`)
+      .set(autorizado(professor.token));
+    const segunda = await request(app).get(`/api/v1/aulas/${aulaId}`).set(autorizado(aluno.token));
+
+    expect(primeira.status).toBe(200);
+    expect(primeira.body.status).toBe('REALIZADA');
+    expect(segunda.body.status).toBe('REALIZADA');
+    expect(
+      segunda.body.historico.filter((item: { status: string }) => item.status === 'REALIZADA'),
+    ).toHaveLength(1);
+    expect(segunda.body.contato).toMatchObject({ nome: 'Prof Ana', email: 'ana@exemplo.com' });
+  });
+
+  it('marca apenas as aulas de quem consulta', async () => {
+    const minha = await confirmarAula(aluno, horario(2, 9));
+    const deOutro = await confirmarAula(outroAluno, horario(2, 10));
+    await moverAula(minha, -3);
+    await moverAula(deOutro, -5);
+
+    await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    expect((await prisma.aula.findUniqueOrThrow({ where: { id: minha } })).status).toBe(
+      'REALIZADA',
+    );
+    expect((await prisma.aula.findUniqueOrThrow({ where: { id: deOutro } })).status).toBe(
+      'CONFIRMADA',
+    );
+  });
+
+  it('aula realizada não pode mais ser cancelada', async () => {
+    const aulaId = await confirmarAula();
+    await moverAula(aulaId, -3);
+    await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    const resposta = await cancelar(aluno, aulaId);
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+});
