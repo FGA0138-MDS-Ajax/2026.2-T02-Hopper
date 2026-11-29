@@ -148,6 +148,24 @@ describe('PaginaNotificacoes', () => {
     expect(within(item).getByRole('link', { name: 'Ver aula' })).toHaveAttribute('href', '/minhas-aulas?aba=proximas');
   });
 
+  it('exibe o aviso de aula realizada com link para o histórico (RF13, RF17)', async () => {
+    const realizada: Notificacao = {
+      id: 'n4',
+      aulaId: 'a4',
+      tipo: 'REALIZACAO',
+      mensagem: 'A aula de Matemática com Ana Souza em 08/11/2026 às 14:00 foi registrada como realizada.',
+      lida: false,
+      criadoEm: '2026-11-08T15:05:00.000-03:00',
+    };
+    responderCom([realizada]);
+    abrir();
+
+    const lista = await screen.findByRole('list');
+    const item = within(lista).getByRole('listitem');
+    expect(item).toHaveTextContent('foi registrada como realizada');
+    expect(within(item).getByRole('link', { name: 'Ver aula' })).toHaveAttribute('href', '/minhas-aulas?aba=historico');
+  });
+
   it('administrador não recebe avisos de aulas', async () => {
     vi.mocked(obterUsuarioAtual).mockResolvedValue({ ...CAIO, perfil: 'ADMIN' });
     abrir();

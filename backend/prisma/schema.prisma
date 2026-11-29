@@ -34,6 +34,7 @@ enum TipoNotificacao {
   REMARCACAO
   CANCELAMENTO
   LEMBRETE
+  REALIZACAO
 }
 
 model Usuario {

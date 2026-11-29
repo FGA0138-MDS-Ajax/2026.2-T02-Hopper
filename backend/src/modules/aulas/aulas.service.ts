@@ -312,12 +312,37 @@ export class AulasService {
     return this.deps.gerarId ? this.deps.gerarId() : randomUUID();
   }
 
-  /** RF17: aulas confirmadas/remarcadas que já terminaram viram REALIZADA quando são consultadas. */
+  /**
+   * RF17: aulas confirmadas/remarcadas que já terminaram viram REALIZADA quando são consultadas.
+   * RF13: o aluno e o professor são avisados da mudança na mesma transação; a chaveUnica impede
+   * aviso repetido se duas consultas marcarem a mesma aula.
+   */
   private async marcarRealizadas(filtro: FiltroAulasVencidas): Promise<boolean> {
-    const total = await this.deps.transacao((tx) =>
-      this.deps.repositorio.marcarVencidasComoRealizadas(tx, filtro, this.agora()),
-    );
-    return total > 0;
+    const marcadas = await this.deps.transacao(async (tx) => {
+      const aulas = await this.deps.repositorio.marcarVencidasComoRealizadas(
+        tx,
+        filtro,
+        this.agora(),
+      );
+      for (const aula of aulas) {
+        const quando = formatarDataHoraBrasilia(aula.inicio);
+        const avisos = [
+          { usuarioId: aula.aluno.id, outraParte: aula.professor.nome },
+          { usuarioId: aula.professor.usuarioId, outraParte: aula.aluno.nome },
+        ];
+        for (const { usuarioId, outraParte } of avisos) {
+          await this.deps.notificacoes.notificar(tx, {
+            usuarioId,
+            aulaId: aula.id,
+            tipo: 'REALIZACAO',
+            mensagem: `A aula de ${aula.materia.nome} com ${outraParte} em ${quando} foi registrada como realizada.`,
+            chaveUnica: `realizacao:${aula.id}:${usuarioId}`,
+          });
+        }
+      }
+      return aulas;
+    });
+    return marcadas.length > 0;
   }
 
   async cancelar(

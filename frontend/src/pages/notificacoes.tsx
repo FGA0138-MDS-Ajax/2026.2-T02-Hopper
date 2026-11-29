@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  BadgeCheck,
   BellRing,
   CalendarCheck,
   CalendarClock,
@@ -38,6 +39,7 @@ const VISUAL_DO_TIPO: Record<TipoNotificacao, { icone: LucideIcon; classe: strin
   REMARCACAO: { icone: CalendarClock, classe: 'bg-ceu/15 text-sky-800' },
   CANCELAMENTO: { icone: CalendarX, classe: 'bg-error/10 text-error' },
   LEMBRETE: { icone: BellRing, classe: 'bg-blue-50 text-secondary' },
+  REALIZACAO: { icone: BadgeCheck, classe: 'bg-menta/15 text-emerald-800' },
 };
 
 /** Aba de "Minhas aulas" onde a aula do aviso aparece. */
@@ -48,6 +50,7 @@ const ABA_DA_AULA: Record<TipoNotificacao, string> = {
   RECUSA: 'historico',
   REMARCACAO: 'historico',
   CANCELAMENTO: 'historico',
+  REALIZACAO: 'historico',
 };
 
 function Moldura({ children }: { children: ReactNode }) {
