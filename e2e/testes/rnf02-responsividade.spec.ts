@@ -5,8 +5,12 @@ import { capturar, criarConta, criarProfessor, entrarComo, horarioLivreComFolga 
 
 test.use({ viewport: { width: 360, height: 740 } });
 
-/** Quantos pixels a página passa da largura da tela (0 = sem rolagem horizontal). */
+/**
+ * Quantos pixels a página passa da largura da tela (0 = sem rolagem horizontal). Espera as
+ * respostas da API: medir antes de as listas carregarem deixava passar a paginação larga demais.
+ */
 async function excessoHorizontal(page: import('@playwright/test').Page): Promise<number> {
+  await page.waitForLoadState('networkidle');
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
