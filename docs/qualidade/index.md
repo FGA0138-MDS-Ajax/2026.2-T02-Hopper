@@ -1,35 +1,32 @@
 # Visão Geral da Qualidade
 
-Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados, a da Sprint 5, feita nesse dia às 03h17.
+Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados: a execução final da Sprint 5, feita nesse dia às 16h43, na `developer`.
 
-!!! success "Relatório de testes: última execução (29/11/2026)"
-    510 de 510 testes automatizados aprovados: 176 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright, e guarda também a execução de 14/11/2026.
+!!! success "Relatório de testes: execução final (29/11/2026, na `developer`)"
+    513 de 513 testes automatizados aprovados: 179 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright, e guarda todas as execuções publicadas.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
-!!! note "Código testado"
-    A execução de 29/11/2026 rodou na branch local `integracao/sprint5-local` (commit `6386b10`). Essa branch junta a `developer` (`7e08b34`) com os PRs da Sprint 5 ainda em revisão:
-    - #45: remarcação;
-    - #46: `npm run dev`;
-    - #47: testes de integração;
-    - #48: aviso de aula realizada;
-    - #49: aba Próximas;
-    - #50: testes de sistema;
-    - #51: paginação em 360 px;
-    - #52: limite de tempo de um teste.
+!!! note "Execuções publicadas"
+    | Execução | Código | Resultado |
+    |---|---|---|
+    | 14/11/2026, 13h47 | `developer` das Sprints 3 e 4 (`a6b0102`, com os testes complementares) | 409 de 409 |
+    | 29/11/2026, 02h38 | Branch local `integracao/sprint5-local` (`1443cdc`): `developer` com os PRs #45 a #52 ainda em revisão | 510 de 510 |
+    | 29/11/2026, 03h17 | A mesma branch (`6386b10`), com as capturas do Playwright melhoradas | 510 de 510 |
+    | **29/11/2026, 16h43** | **`developer` (`5e346a6`), o código publicado no Render, com o banco de teste numa cópia temporária do Neon** | **513 de 513** |
 
-    Depois do merge desses PRs, a próxima execução completa confirma o resultado na `developer`.
+    A execução das 02h19, em que o CT12 falhou e o DEF-C03-01 foi encontrado, está registrada na página de [Requisitos não funcionais](requisitos-nao-funcionais.md), mas a pasta dela não foi publicada.
 
 ## Situação geral
 
 | Indicador | Valor em 29/11/2026 |
 |---|---|
-| Testes automatizados aprovados | 510 de 510: 176 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema |
+| Testes automatizados aprovados | 513 de 513: 179 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema |
 | Casos do roteiro e complementares | 75 casos, todos aprovados |
 | Defeitos encontrados | 3, todos corrigidos e retestados: [DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500), das Sprints 3 e 4, e [DEF-C03-01](requisitos-nao-funcionais.md#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores), da Sprint 5 (paginação larga demais em 360 px, corrigida no PR #51) |
 | M4 – Conflitos de agendamento | 0, inclusive com aceites e remarcações simultâneos |
-| M6 – Cobertura | Back-end (regras de negócio): 99,0% das linhas e 97,3% das ramificações · Front-end: 96,4% das linhas e 91,0% das ramificações |
-| Instabilidade de teste | O teste de componente "não salva mais de 50 faixas de horário" estourou o limite de 5 s em 2 de 4 execuções completas de 29/11/2026, sem defeito na tela; o PR #52 dá 15 s a esse teste |
+| M6 – Cobertura | Back-end (regras de negócio): 100% das linhas e 97,8% das ramificações, com `agenda.service.ts` em 100% em tudo (PR #53) · Front-end: 96,4% das linhas e 91,0% das ramificações |
+| Instabilidade de teste | O teste de componente "não salva mais de 50 faixas de horário" estourou o limite de 5 s em 2 de 4 execuções completas de 29/11/2026, sem defeito na tela; o PR #52 dá 15 s a esse teste, e na execução final ele levou 5,7 s |
 
 **Evidências:** o [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) da última execução, de 29/11/2026, reúne o log, o relatório HTML e a cobertura de cada tipo de teste, além do relatório do Playwright com capturas de tela.
 

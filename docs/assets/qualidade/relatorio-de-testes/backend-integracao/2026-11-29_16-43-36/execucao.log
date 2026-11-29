@@ -1,0 +1,241 @@
+AulaCerta — registro de execução de testes
+------------------------------------------------------------------------------
+Tipo:      Back-end — testes de integração (banco de teste)
+Início:    29/11/2026 16:43:36 (horário de Brasília)
+Branch:    developer | commit 5e346a6
+Node:      v22.22.3
+Pasta:     backend/
+Comando:   vitest run --project integration --reporter=default --reporter=json --outputFile.json=../relatorios/backend-integracao/2026-11-29_16-43-36/resultado.json --includeTaskLocation
+------------------------------------------------------------------------------
+
+ RUN  v5.1.0 C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend
+
+(node:2012) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9444) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9444) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+stderr | tests/integration/aulas.test.ts:544 > casos complementares do C03 e do C04 > desfaz o aceite inteiro quando a gravação da notificação falha (CT06.4)
+Erro inesperado PrismaClientKnownRequestError: 
+Invalid `tx.notificacao.createMany()` invocation in
+C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend/src/modules/notificacoes/notificacoes.repository.ts:67:26
+
+  64 
+  65 export class NotificacoesRepositorioPrisma implements NotificacoesRepositorio {
+  66   async criar(tx: Transacao, dados: NovaNotificacao): Promise<void> {
+→ 67     await tx.notificacao.createMany(
+Database error. Code: `P0001`. Message: `falha induzida pelo teste`
+    at vn.handleRequestError (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:65:8640)
+    at vn.handleAndLogRequestError (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:65:7929)
+    at vn.request (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:65:7636)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async a (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:99:6921)
+    at NotificacoesRepositorioPrisma.criar (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend/src/modules/notificacoes/notificacoes.repository.ts:67:5)
+    at NotificacoesService.notificar (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend/src/modules/notificacoes/notificacoes.service.ts:44:5)
+    at C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend/src/modules/aulas/aulas.service.ts:228:7
+    at async Proxy._transactionWithCallback (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:99:4854)
+    at Object.transacao (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/backend/src/infra/prisma.ts:23:12) {
+  code: 'P2039',
+  meta: {
+    modelName: 'Notificacao',
+    driverAdapterError: DriverAdapterError: falha induzida pelo teste
+        at PgTransaction.onError (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:666:11)
+        at PgTransaction.performIO (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:661:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async PgTransaction.executeRaw (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:634:13)
+        at async C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:11:70205
+        at async e.interpretNode (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:11:71857)
+        at async e.run (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:11:69273)
+        at async e.execute (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:57:815)
+        at async yr.request (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:58:2425)
+        at async Object.singleLoader (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper\backend\node_modules\@prisma\client\runtime\client.js:65:6917) {
+      cause: [Object]
+    }
+  },
+  clientVersion: '7.10.1'
+}
+
+ ✓  integration  tests/integration/aulas.test.ts (48 tests) 213477ms
+   ✓ POST /aulas (6)
+     ✓ cria a aula como SOLICITADA, grava historico e notifica o professor 4204ms
+     ✓ exige login e perfil de aluno 2689ms
+     ✓ responde 409 quando o horario esta fora da grade ou bloqueado 2941ms
+     ✓ rejeita materia ou modalidade que o professor nao oferece com 400 2852ms
+     ✓ rejeita aula no passado com 400 e dados invalidos com 422 2697ms
+     ✓ responde 404 para professor inexistente ou bloqueado 2804ms
+   ✓ GET /aulas (4)
+     ✓ lista somente as aulas de cada participante 5427ms
+     ✓ filtra por status e periodo e pagina o resultado 6632ms
+     ✓ aceita vários status e a ordem do calendário (aba Próximas) 6182ms
+     ✓ valida os filtros e exige login 2649ms
+   ✓ GET /aulas/:id (2)
+     ✓ revela o contato do outro usuario somente depois da confirmacao (RNF06) 4146ms
+     ✓ nega a quem nao participa, responde 404 e valida o id 3036ms
+   ✓ PATCH /aulas/:id/aceitar (4)
+     ✓ confirma a aula, grava historico e notifica o aluno 3882ms
+     ✓ so o professor da aula pode confirmar e nao se confirma duas vezes 4043ms
+     ✓ remove o horario confirmado da lista de horarios livres 4091ms
+     ✓ permite aulas consecutivas, pois o intervalo e semiaberto 4834ms
+   ✓ conflito de horario (CT05, RF12) (3)
+     ✓ ao confirmar uma aula, recusa o outro pedido do mesmo horario e avisa o aluno 4494ms
+     ✓ aceita apenas uma de duas confirmacoes simultaneas do mesmo horario 4345ms
+     ✓ o banco recusa duas aulas confirmadas sobrepostas mesmo fora da API 3690ms
+   ✓ PATCH /aulas/:id/recusar (2)
+     ✓ recusa com motivo, grava historico, notifica o aluno e libera o horario 4126ms
+     ✓ recusa sem corpo, nao repete a recusa e respeita as permissoes 3701ms
+   ✓ aulas recorrentes (RF10) (3)
+     ✓ cria uma serie semanal com o mesmo serieId e notifica o professor uma vez 4053ms
+     ✓ nao cria nada quando uma das semanas esta indisponivel 2867ms
+     ✓ valida a quantidade de semanas com 422 2693ms
+   ✓ casos complementares do C03 e do C04 (4)
+     ✓ recusa pedido sem professor, matéria, modalidade ou horário e não cria aula (CT04.5) 2700ms
+     ✓ recusa aula com menos de 30 minutos e aceita exatamente 30 (CT04.6) 3175ms
+     ✓ confirma aulas no mesmo horário com professores diferentes (CT05.3) 5225ms
+     ✓ desfaz o aceite inteiro quando a gravação da notificação falha (CT06.4) 4701ms
+   ✓ remarcação de aula (CT08, RF15) (9)
+     ✓ aluno propõe, professor aceita: novo horário ocupado, antigo liberado e status REMARCADA 5707ms
+     ✓ professor propõe e o aluno decide; quem propôs não aprova a própria proposta (CT08.1) 5452ms
+     ✓ recusa mantém horário e status e não ocupa o horário proposto (CT08.2) 5310ms
+     ✓ aceita mover a aula para um horário que se sobrepõe ao atual 5058ms
+     ✓ recusa horário ocupado e aceita só uma de duas remarcações simultâneas (CT08.3) 7026ms
+     ✓ ao aceitar, recusa os pedidos pendentes para o novo horário (RF12) 5408ms
+     ✓ terceiros não propõem nem respondem remarcações da aula (CT08.4) 4892ms
+     ✓ recusa horário no passado, invertido ou inválido sem alterar a aula (CT08.5) 4127ms
+     ✓ não remarca pedido ainda não confirmado 3291ms
+   ✓ cancelamento de aula (CT09, RF16) (6)
+     ✓ aluno cancela aula confirmada: grava o motivo, avisa o professor e libera o horário 5616ms
+     ✓ professor cancela aula confirmada ou remarcada e o aluno é avisado 5874ms
+     ✓ o aluno desiste do pedido ainda pendente, mas o professor não cancela pedido 4172ms
+     ✓ exige motivo entre 3 e 300 caracteres e não altera a aula quando ele é inválido 4458ms
+     ✓ nega a terceiros, exige login, responde 404 e não cancela duas vezes 4575ms
+     ✓ não cancela aula recusada 3668ms
+   ✓ aulas realizadas (RF17) (4)
+     ✓ ao listar, a aula confirmada que já terminou vira REALIZADA, sem autor no histórico 6980ms
+     ✓ o detalhe também marca a aula, sem repetir o histórico, e mantém o contato liberado 5373ms
+     ✓ marca apenas as aulas de quem consulta 6570ms
+     ✓ aula realizada não pode mais ser cancelada 5179ms
+   ✓ aviso de aula realizada (RF13, RF17) (1)
+     ✓ avisa o aluno e o professor uma única vez quando a aula vira REALIZADA 5852ms
+(node:22548) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22548) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+ ✓  integration  tests/integration/notificacoes.test.ts (11 tests) 41329ms
+   ✓ GET /notificacoes (3)
+     ✓ comeca vazia e acumula notificacoes a cada mudanca de status 5916ms
+     ✓ pagina, filtra nao lidas e nunca mostra notificacoes de outro usuario 4723ms
+     ✓ valida os parametros e exige login 1680ms
+   ✓ PATCH /notificacoes (4)
+     ✓ marca ids especificos como lidos 3271ms
+     ✓ marca todas como lidas 3562ms
+     ✓ nao altera notificacoes de outro usuario 2592ms
+     ✓ rejeita corpo invalido com 422 e exige login 1577ms
+   ✓ lembretes das próximas 24 h (RF19) (4)
+     ✓ cria o lembrete para o aluno e para o professor ao consultarem as notificações 3678ms
+     ✓ consultas repetidas não duplicam o lembrete 3592ms
+     ✓ ignora pedido pendente, aula cancelada, aula além de 24 h e aula que já começou 7036ms
+     ✓ a aula remarcada para outro horário nas próximas 24 h gera um lembrete novo 3694ms
+(node:13204) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  integration  tests/integration/usuarios.test.ts (12 tests) 22478ms
+   ✓ materias (1)
+     ✓ lista materias e niveis sem exigir login 1709ms
+   ✓ perfil proprio do professor (3)
+     ✓ comeca incompleto e passa a completo depois de preenchido 2071ms
+     ✓ rejeita materia inexistente com 422 e payload invalido com 422 1348ms
+     ✓ bloqueia aluno com 403 e visitante com 401 1211ms
+   ✓ busca de professores (4)
+     ✓ lista somente professores com perfil completo e sem expor e-mail ou telefone 1878ms
+     ✓ filtra por materia, nivel e modalidade 2537ms
+     ✓ pagina o resultado e valida os parametros 2612ms
+     ✓ nao lista professor bloqueado pelo administrador 2047ms
+   ✓ perfil publico do professor (2)
+     ✓ devolve perfil e horarios livres das proximas semanas sem dados de contato 2563ms
+     ✓ responde 404 para perfil incompleto ou inexistente e 422 para id invalido 1605ms
+   ✓ dados do proprio usuario (2)
+     ✓ atualiza nome e telefone 1438ms
+     ✓ rejeita corpo vazio com 422 e visitante com 401 1450ms
+(node:22644) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  integration  tests/integration/agenda.test.ts (9 tests) 15476ms
+   ✓ grade semanal (3)
+     ✓ comeca vazia, substitui a grade inteira e devolve ordenada 2314ms
+     ✓ rejeita faixas sobrepostas com 400 e faixa invalida com 422 1209ms
+     ✓ bloqueia aluno com 403 e visitante com 401 1132ms
+   ✓ bloqueios pontuais (3)
+     ✓ cria, lista e remove bloqueio 1521ms
+     ✓ rejeita bloqueio no passado e intervalo invertido 1217ms
+     ✓ impede remover bloqueio de outro professor e responde 404 para id inexistente 1366ms
+   ✓ casos complementares do C02 (3)
+     ✓ nega a aluno e a visitante o acesso aos bloqueios (CT03.7) 1131ms
+     ✓ publicar a grade vazia remove os horários livres do perfil público (CT03.9) 3027ms
+     ✓ ao remover um bloqueio, o horário volta a ficar livre (CT03.11) 2551ms
+(node:19604) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  integration  tests/integration/auth.test.ts (13 tests) 4591ms
+   ✓ POST /api/v1/auth/cadastro (6)
+     ✓ cria aluno e nunca devolve o hash da senha (CT13) 650ms
+     ✓ cria o perfil de professor vazio ao cadastrar professor 408ms
+   ✓ POST /api/v1/auth/login e GET /api/v1/auth/me (4)
+     ✓ autentica e permite consultar o usuario atual 341ms
+     ✓ usa a mesma resposta para e-mail inexistente e senha errada (CT02) 462ms
+     ✓ bloqueia usuario inativo com 403 336ms
+   ✓ recuperacao e redefinicao de senha (3)
+     ✓ envia o link, guarda so o hash e redefine a senha uma unica vez 987ms
+     ✓ recusa token expirado 470ms
+ ✓  integration  tests/integration/saude.test.ts (5 tests) 80ms
+
+ Test Files  6 passed (6)
+      Tests  98 passed (98)
+   Start at  16:43:37
+   Duration  305.58s (tests 98%, import 1%)
+
+JSON report written to C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper/relatorios/backend-integracao/2026-11-29_16-43-36/resultado.json
+
+------------------------------------------------------------------------------
+Resultado: APROVADO (código de saída 0)
+Testes:    98 aprovados (de 98)
+Duração:   306,3 s
+Relatórios: html/index.html
+------------------------------------------------------------------------------

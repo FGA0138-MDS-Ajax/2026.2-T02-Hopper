@@ -1,7 +1,7 @@
 # Requisitos Não Funcionais
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026, na `developer`): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -63,6 +63,32 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
+
+### Execução 4 — 29/11/2026 (final, na `developer`)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `5e346a6`: o mesmo código publicado no Render, depois do merge dos PRs #45 a #53 e #56 |
+| Banco de teste | Cópia temporária (branch) do banco do Neon, criada para esta execução e apagada no fim; o banco do site não foi alterado |
+| Motivo | Execução final da Sprint 5 (`npm run testes`, às 16h43), para confirmar na `developer` o resultado das execuções anteriores |
+| Casos executados | CT12, CT12.1, CT14, CT14.2 a CT14.4 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos da seção 3 | Mesmo resultado das execuções anteriores, agora com o código integrado na `developer`; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 179 unitários e 98 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_16-49-59/html/index.html).
+
+**Resultado:** 6 casos executados, 6 aprovados.
 
 ### Execução 3 — 29/11/2026
 
@@ -178,7 +204,7 @@ Os requisitos não funcionais são verificados pelos casos acima, e não por mé
 
 **Situação:** ✅ Aprovado
 
-RNF02 e RNF06 estão comprovados por testes automatizados de sistema e de integração. O único defeito encontrado, a paginação larga demais em 360 px ([DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores)), foi corrigido e retestado. A correção está no PR #51, ainda em revisão; depois do merge na `developer`, a próxima execução completa confirma o resultado na branch integrada.
+RNF02 e RNF06 estão comprovados por testes automatizados de sistema e de integração. O único defeito encontrado, a paginação larga demais em 360 px ([DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores)), foi corrigido e retestado. A correção (PR #51) está na `developer`, e a execução final, feita nela, confirmou o resultado.
 
 ## 8. Contribuições
 

@@ -1,7 +1,7 @@
 # C01 — Cadastro e Autenticação de Usuários
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026, na `developer`): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -74,6 +74,32 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
+
+### Execução 3 — 29/11/2026 (final, na `developer`)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `5e346a6`: o mesmo código publicado no Render, depois do merge dos PRs #45 a #53 e #56 |
+| Banco de teste | Cópia temporária (branch) do banco do Neon, criada para esta execução e apagada no fim; o banco do site não foi alterado |
+| Motivo | Execução final da Sprint 5 (`npm run testes`, às 16h43), para confirmar na `developer` o resultado das execuções anteriores |
+| Casos executados | CT01, CT01.1, CT01.2, CT02, CT02.1, CT02.2, CT03.1 a CT03.4, CT13 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos da seção 3 | Mesmo resultado das execuções anteriores, agora com o código integrado na `developer`; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 179 unitários e 98 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_16-49-59/html/index.html).
+
+**Resultado:** 11 casos executados, 11 aprovados.
 
 ### Execução 2 — 29/11/2026
 
