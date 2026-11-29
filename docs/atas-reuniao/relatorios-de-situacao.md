@@ -79,3 +79,53 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
   2. Aprovação do QA e integração dos PRs `#39` a `#44` na `developer`.
   3. Execução da suíte completa de testes da Sprint 5 (`CT08`–`CT10`, `RF19` e regressão `CT01`–`CT14`) com registro nominal do QA (Issue `#33`) e coleta das métricas `MN1`/`MN2` e série da Sprint 5 (Issue `#34`).
   4. Atualização final do Quadro 22, geração dos PDFs 1.2 conforme ABNT (DEF-018, 019, 020 e margem p. 2) e abertura do PR final `developer` → `main`.
+
+---
+
+## Relatório 5 — Encerramento da Sprint 5
+
+- **Data de referência:** 29/11/2026 (Sprint 5: 16/11 a 26/11/2026; estabilização: 27 a 29/11/2026; Apresentação Final: 30/11/2026)
+- **Responsável:** Pedro França de Lima (Scrum Master)
+- **Situação:** Sprint 5 encerrada. As 5 histórias planejadas estão integradas na `developer` e publicadas no Render, e a execução final dos testes passou com 513 de 513.
+
+### Entregas integradas na `developer`
+- **Histórias da Sprint 5 (5 de 5):**
+  - US15, remarcação com proposta e resposta (PR #45, Issue `#25`);
+  - US16, cancelamento com motivo (PR #43);
+  - US17, status realizada sob demanda (PR #42);
+  - US18, histórico com filtros (PR #38);
+  - US19, lembretes das próximas 24 h (PRs #40 e #44).
+- **Correções e melhorias:**
+  - aviso de aula realizada ao aluno e ao professor, que cumpre o RF13 (PR #48, Issue `#54`);
+  - ordem e paginação da aba Próximas (PR #49, Issue `#55`);
+  - paginação em 360 px, que corrige o DEF-C03-01 (PR #51);
+  - `npm run dev` no Windows (PR #46, Issue `#32`).
+- **Testes:**
+  - integração do cancelamento, das aulas realizadas e dos lembretes (PR #47);
+  - testes de sistema da Sprint 5, CT08 a CT10 e RF19 (PRs #50 e #56);
+  - estabilidade de um teste do front-end (PR #52);
+  - cobertura de 100% no serviço de agenda (PR #53).
+
+### Testes e qualidade
+- **Execução final:** 29/11/2026, às 16h43, na `developer` (commit `5e346a6`), o mesmo código publicado no Render. Foram 513 de 513 testes aprovados: 179 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema. O banco de teste foi uma cópia temporária do banco do Neon, apagada no fim; o banco do site não foi alterado.
+- **Roteiro:** os 75 casos do roteiro e os complementares estão aprovados, e nenhum caso está bloqueado. O detalhe está nas páginas de [Qualidade](../qualidade/index.md) e no [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html), que guarda todas as execuções.
+- **Métricas da Sprint 5:**
+  - M4 = 0;
+  - M5 = 100% (5 de 5);
+  - M6 = 100% das linhas no back-end e 96,4% no front-end;
+  - M7 = 0,2 defeito por história;
+  - M8 = 0;
+  - MN1 = 83,3% e MN2 = 0 h, com dados de demonstração, só para validar o cálculo.
+
+  A análise completa está na [Visão Geral da Qualidade](../qualidade/index.md).
+
+### Desvios e ações adotadas
+- **Integração 3 dias depois do fim planejado (26/11):** a revisão dos PRs e os conflitos entre eles (os PRs #45, #47 e #48 alteravam o mesmo arquivo de testes) empurraram a integração para a janela de estabilização. Os conflitos foram resolvidos sem reescrever o histórico, e cada PR voltou a ser aprovado pelo QA, como exige a regra de proteção da `developer`.
+- **PR integrado na branch errada:** o PR #50 foi mergeado na branch do #45, e não na `developer`. O problema foi encontrado na revisão das issues e corrigido pelo PR #56, que levou os mesmos testes para a `developer`.
+- **Defeito na execução completa:** o CT12 encontrou a paginação larga demais em 360 px (DEF-C03-01). A correção (PR #51) também deixou o próprio CT12 mais rigoroso.
+
+### Pendências para a Apresentação Final (30/11/2026)
+1. Documentos de Visão e de Arquitetura na versão 1.3, com a execução da Sprint 5 (Quadro 22) e as métricas, e geração dos PDFs conforme ABNT (Issues `#35` e `#37`).
+2. Atualização do `README.md` na `developer`: funcionalidades da Sprint 5, links para a versão 1.3 e aviso sobre o banco de teste.
+3. Teste manual pelo roteiro no site publicado e validação dos critérios de aceite pelo P.O.
+4. Abertura do PR final `developer` → `main`.

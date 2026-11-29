@@ -59,17 +59,17 @@ Conforme o Quadro 3 do Documento de Visão, Pedro Rodrigues é responsável por 
 
 ### Métricas
 
-As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2). A tabela abaixo separa os registros da **Sprint 3** (20/10 a 06/11/2026, integração concluída até 09/11/2026) e da **Sprint 4** (07/11 a 14/11/2026), com a respectiva data e responsável pela coleta. A medição da **Sprint 5** será adicionada ao encerramento do ciclo.
+As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2). A tabela abaixo separa os registros da **Sprint 3** (20/10 a 06/11/2026, integração concluída até 09/11/2026) da **Sprint 4** (07/11 a 14/11/2026) e da **Sprint 5** (16/11 a 26/11/2026, com integração e estabilização até 29/11/2026), com a respectiva data e responsável pela coleta.
 
-| Métrica | Meta | Sprint 3 (09/11/2026 — SM: Pedro França) | Sprint 4 (14/11/2026 — QA: Pedro Rodrigues / SM: Pedro França) |
-|---|---|---|---|
-| M4 – Conflitos de agendamento | 0 | Não aplicável (agendamento e confirmação implementados na Sprint 4) | **0** (nenhuma reserva sobreposta aceita, inclusive com aceites simultâneos em CT05) |
-| M5 – Taxa de conclusão da sprint | ≥ 80% | **100%** (6 de 6 histórias planejadas — US01 a US06 — integradas na `developer` até 09/11) | **100%** (7 de 7 histórias planejadas — US07 a US13 — integradas até 14/11; acumulado de 13/13) |
-| M6 – Cobertura de testes | ≥ 70% | Coleta automatizada iniciada no fechamento da Sprint 4 (14/11) | **98,7%** (regras de negócio do back-end) e **96,3%** (front-end), em linhas |
-| M7 – Densidade de defeitos | ≤ 0,5 por história | Coleta formal consolidada com a suíte automatizada em 14/11 | **0,15 por história** (2 defeitos — [DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500) — nas 13 histórias integradas até 14/11) |
-| M8 – Débito técnico aberto | ≤ 3 débitos abertos, estável ou em queda | **0** (nenhum débito técnico aberto registrado) | **0** (nenhum débito técnico aberto ao fim da Sprint 4) |
-| MN1 – Taxa de confirmação dos pedidos | ≥ 50% (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração |
-| MN2 – Tempo até a confirmação | ≤ 24 h (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração |
+| Métrica | Meta | Sprint 3 (09/11/2026 — SM: Pedro França) | Sprint 4 (14/11/2026 — QA: Pedro Rodrigues / SM: Pedro França) | Sprint 5 (29/11/2026 — SM: Pedro França) |
+|---|---|---|---|---|
+| M4 – Conflitos de agendamento | 0 | Não aplicável (agendamento e confirmação implementados na Sprint 4) | **0** (nenhuma reserva sobreposta aceita, inclusive com aceites simultâneos em CT05) | **0** (nenhuma reserva sobreposta aceita, inclusive com aceites simultâneos em CT05 e respostas simultâneas a remarcações em CT08.3) |
+| M5 – Taxa de conclusão da sprint | ≥ 80% | **100%** (6 de 6 histórias planejadas — US01 a US06 — integradas na `developer` até 09/11) | **100%** (7 de 7 histórias planejadas — US07 a US13 — integradas até 14/11; acumulado de 13/13) | **100%** (5 de 5 histórias planejadas — US15 a US19 — integradas na `developer` até 29/11, 3 dias depois do fim planejado da sprint, dentro da estabilização; acumulado de 18/18) |
+| M6 – Cobertura de testes | ≥ 70% | Coleta automatizada iniciada no fechamento da Sprint 4 (14/11) | **98,7%** (regras de negócio do back-end) e **96,3%** (front-end), em linhas | **100%** (regras de negócio do back-end, com 97,8% das ramificações) e **96,4%** (front-end), em linhas |
+| M7 – Densidade de defeitos | ≤ 0,5 por história | Coleta formal consolidada com a suíte automatizada em 14/11 | **0,15 por história** (2 defeitos — [DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500) — nas 13 histórias integradas até 14/11) | **0,2 por história** (1 defeito — [DEF-C03-01](requisitos-nao-funcionais.md#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores) — nas 5 histórias da sprint) |
+| M8 – Débito técnico aberto | ≤ 3 débitos abertos, estável ou em queda | **0** (nenhum débito técnico aberto registrado) | **0** (nenhum débito técnico aberto ao fim da Sprint 4) | **0** (nenhum débito técnico aberto; a instabilidade de um teste foi corrigida no PR #52) |
+| MN1 – Taxa de confirmação dos pedidos | ≥ 50% (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração | **83,3%** (5 confirmados de 6 pedidos decididos; 3 pendentes fora do cálculo) — dados de demonstração, só para validar o cálculo |
+| MN2 – Tempo até a confirmação | ≤ 24 h (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração | **0 h** (mediana; máximo de 0,8 minuto) — dados de demonstração, só para validar o cálculo |
 
 #### Análise da Sprint 3 (09/11/2026)
 
@@ -82,6 +82,25 @@ As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2)
 - **G2 / Q2 (M5 = 100%):** dentro da meta. Todas as 7 histórias planejadas para a Sprint 4 (US07 a US13) foram integradas até 14/11/2026, encerrando o acumulado das Sprints 3 e 4 em 13 de 13 histórias antes da inspeção de 16/11/2026.
 - **G2 / Q3 (M6 = 98,7% / 96,3%; M7 = 0,15; M8 = 0):** todas dentro da meta. A cobertura protege as regras de agendamento e transições de status contra regressões na Sprint 5; os 2 defeitos encontrados durante o desenvolvimento (DEF-C01-01 e DEF-C04-01) foram corrigidos e retestados antes do encerramento, sem acúmulo de débito técnico.
 - **G3 / Q4 e Q5 (MN1 e MN2):** mantidas para medição ao fim da Sprint 5, apenas para validação técnica do cálculo com dados de teste/demonstração.
+
+#### Análise da Sprint 5 (29/11/2026)
+
+- **G1 / Q1 (M4 = 0):** dentro da meta. Nenhuma reserva sobreposta foi aceita, nem com aceites simultâneos (CT05.1) nem com respostas simultâneas a duas remarcações para o mesmo horário (CT08.3): uma é aplicada e a outra recebe 409, e a aula que perde fica no horário original.
+- **G2 / Q2 (M5 = 100%):** dentro da meta. As 5 histórias da Sprint 5 foram integradas na `developer`:
+  - US15, remarcação (PR #45);
+  - US16, cancelamento (PR #43);
+  - US17, status realizada (PR #42);
+  - US18, histórico com filtros (PR #38);
+  - US19, lembretes (PRs #40 e #44).
+
+  A integração terminou em 29/11/2026, 3 dias depois do fim planejado da sprint (26/11), dentro da janela de estabilização. O atraso veio da revisão dos PRs e dos conflitos entre eles; nenhuma história ficou de fora. A sprint também fechou a lacuna do RF13 (aviso de aula realizada, PR #48), que não estava planejada.
+- **G2 / Q3 (M6 = 100% / 96,4%; M7 = 0,2; M8 = 0):** todas dentro da meta.
+  - A cobertura das regras de negócio chegou a 100% das linhas, com o PR #53 completando o serviço de agenda.
+  - O único defeito, [DEF-C03-01](requisitos-nao-funcionais.md#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores), foi achado pelo CT12 na execução completa e corrigido no PR #51. A investigação também mostrou que o próprio CT12 media a tela cedo demais, e o teste foi corrigido.
+  - Não ficou débito técnico aberto.
+- **G3 / Q4 e Q5 (MN1 = 83,3%; MN2 = 0 h):**
+  - **Como foram medidas:** em 29/11/2026, por consulta somente leitura às tabelas `Aula` e `HistoricoStatus` do banco da aplicação publicada no Render (Neon). O banco tinha 9 aulas, de 3 alunos e 2 professores de demonstração, criadas entre 09/11 e 17/11/2026.
+  - **Leitura dos valores:** como o Documento de Visão prevê, esses dados não são de uso real. Eles validam a forma de cálculo, e não o comportamento de alunos e professores. A MN2 de 0 h mostra isso: os pedidos de demonstração foram confirmados logo depois de criados. Os dois valores ficam como linha de base técnica para uma eventual operação.
 
 ## Roteiro consolidado
 
