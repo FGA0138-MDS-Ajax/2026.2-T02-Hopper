@@ -987,3 +987,31 @@ describe('aulas realizadas (RF17)', () => {
     expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
   });
 });
+
+describe('aviso de aula realizada (RF13, RF17)', () => {
+  it('avisa o aluno e o professor uma única vez quando a aula vira REALIZADA', async () => {
+    const aulaId = await solicitarEObterId(aluno);
+    expect((await aceitar(professor, aulaId)).status).toBe(200);
+    const inicio = new Date(Date.now() - 3 * 60 * 60 * 1000);
+    await prisma.aula.update({
+      where: { id: aulaId },
+      data: { inicio, fim: new Date(inicio.getTime() + 60 * 60 * 1000) },
+    });
+
+    await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+    await request(app).get('/api/v1/aulas').set(autorizado(professor.token));
+    await request(app).get(`/api/v1/aulas/${aulaId}`).set(autorizado(aluno.token));
+
+    const avisos = await prisma.notificacao.findMany({
+      where: { aulaId, tipo: 'REALIZACAO' },
+      orderBy: { usuarioId: 'asc' },
+    });
+    expect(avisos.map((aviso) => aviso.usuarioId).sort()).toEqual([aluno.id, professor.id].sort());
+    const doAluno = avisos.find((aviso) => aviso.usuarioId === aluno.id);
+    expect(doAluno?.mensagem).toMatch(
+      /^A aula de Matemática com Prof Ana em .+ foi registrada como realizada\.$/,
+    );
+    const lista = await request(app).get('/api/v1/notificacoes').set(autorizado(professor.token));
+    expect(lista.body.itens[0]).toMatchObject({ tipo: 'REALIZACAO', aulaId, lida: false });
+  });
+});

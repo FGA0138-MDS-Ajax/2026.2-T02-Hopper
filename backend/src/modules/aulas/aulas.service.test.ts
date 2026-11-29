@@ -75,7 +75,7 @@ function criarServico(detalhe: AulaDetalhe | null = criarDetalhe()) {
     transicionar: vi.fn().mockResolvedValue(undefined),
     listarPedidosSobrepostos: vi.fn().mockResolvedValue([]),
     listarPedidosDaSerie: vi.fn().mockResolvedValue([]),
-    marcarVencidasComoRealizadas: vi.fn().mockResolvedValue(0),
+    marcarVencidasComoRealizadas: vi.fn().mockResolvedValue([]),
     listarRemarcacoesPendentes: vi.fn().mockResolvedValue([]),
     criarRemarcacao: vi.fn(),
     recusarRemarcacao: vi.fn().mockResolvedValue(true),
@@ -382,7 +382,7 @@ describe('AulasService', () => {
         const realizada = criarDetalhe({ status: 'REALIZADA', ...passada });
         const { servico, repositorio, usuarios } = criarServico();
         repositorio.buscarPorId.mockResolvedValueOnce(vencida).mockResolvedValueOnce(realizada);
-        repositorio.marcarVencidasComoRealizadas.mockResolvedValue(1);
+        repositorio.marcarVencidasComoRealizadas.mockResolvedValue([{ ...resumo, ...passada }]);
 
         const aula = await servico.obterDetalhe(aluno, 'a1');
 
@@ -400,12 +400,48 @@ describe('AulasService', () => {
         const { servico, repositorio } = criarServico(
           criarDetalhe({ status: 'REMARCADA', ...passada }),
         );
-        repositorio.marcarVencidasComoRealizadas.mockResolvedValue(0);
+        repositorio.marcarVencidasComoRealizadas.mockResolvedValue([]);
 
         await servico.obterDetalhe(aluno, 'a1');
 
         expect(repositorio.marcarVencidasComoRealizadas).toHaveBeenCalledTimes(1);
         expect(repositorio.buscarPorId).toHaveBeenCalledTimes(1);
+      });
+
+      it('avisa o aluno e o professor de cada aula marcada, sem repetir o aviso (RF13)', async () => {
+        const { servico, repositorio, notificacoes, transacao } = criarServico();
+        repositorio.marcarVencidasComoRealizadas.mockResolvedValue([
+          { ...resumo, ...passada, status: 'REALIZADA' },
+        ]);
+
+        await servico.listar(aluno, { pagina: 1, limite: 10 });
+
+        expect(transacao).toHaveBeenCalledTimes(1);
+        expect(notificacoes.notificar).toHaveBeenCalledTimes(2);
+        expect(notificacoes.notificar).toHaveBeenCalledWith(tx, {
+          usuarioId: 'u-aluno',
+          aulaId: 'a1',
+          tipo: 'REALIZACAO',
+          mensagem:
+            'A aula de Matemática com Ana em 01/11/2026 às 09:00 foi registrada como realizada.',
+          chaveUnica: 'realizacao:a1:u-aluno',
+        });
+        expect(notificacoes.notificar).toHaveBeenCalledWith(tx, {
+          usuarioId: 'u-prof',
+          aulaId: 'a1',
+          tipo: 'REALIZACAO',
+          mensagem:
+            'A aula de Matemática com Caio em 01/11/2026 às 09:00 foi registrada como realizada.',
+          chaveUnica: 'realizacao:a1:u-prof',
+        });
+      });
+
+      it('nao avisa ninguem quando nenhuma aula venceu', async () => {
+        const { servico, notificacoes } = criarServico();
+
+        await servico.listar(aluno, { pagina: 1, limite: 10 });
+
+        expect(notificacoes.notificar).not.toHaveBeenCalled();
       });
 
       it('nao mexe em aula confirmada que ainda vai acontecer', async () => {

@@ -136,13 +136,13 @@ export interface AulasRepositorio {
   listarPedidosDaSerie(serieId: string, aPartirDe: Date): Promise<AulaResumo[]>;
   /**
    * RF17: passa para REALIZADA as aulas CONFIRMADA/REMARCADA que já terminaram, gravando o
-   * histórico sem autor (ação do sistema). Devolve quantas aulas mudaram.
+   * histórico sem autor (ação do sistema). Devolve as aulas que mudaram, para o aviso do RF13.
    */
   marcarVencidasComoRealizadas(
     tx: Transacao,
     filtro: FiltroAulasVencidas,
     agora: Date,
-  ): Promise<number>;
+  ): Promise<AulaResumo[]>;
   /** RF15: propostas de remarcação da aula que ainda não foram respondidas. */
   listarRemarcacoesPendentes(tx: Transacao, aulaId: string): Promise<RemarcacaoDados[]>;
   criarRemarcacao(tx: Transacao, dados: NovaRemarcacao): Promise<RemarcacaoDados>;
@@ -359,7 +359,7 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
     tx: Transacao,
     filtro: FiltroAulasVencidas,
     agora: Date,
-  ): Promise<number> {
+  ): Promise<AulaResumo[]> {
     const candidatas = await tx.aula.findMany({
       where: {
         ...(filtro.aulaId ? { id: filtro.aulaId } : {}),
@@ -368,9 +368,9 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
         status: { in: STATUS_QUE_OCUPAM_HORARIO },
         fim: { lt: agora },
       },
-      select: { id: true, status: true },
+      include: inclusaoResumo,
     });
-    let marcadas = 0;
+    const marcadas: AulaResumo[] = [];
     for (const candidata of candidatas) {
       // A condição de status vai no próprio UPDATE: se outra requisição já marcou esta aula,
       // count volta 0 e o histórico não é duplicado.
@@ -382,7 +382,7 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
       await tx.historicoStatus.create({
         data: { aulaId: candidata.id, status: 'REALIZADA', autorId: null },
       });
-      marcadas += 1;
+      marcadas.push({ ...paraResumo(candidata), status: 'REALIZADA' });
     }
     return marcadas;
   }

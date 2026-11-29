@@ -3,7 +3,13 @@ export type Modalidade = 'ONLINE' | 'PRESENCIAL' | 'DOMICILIO';
 export type StatusAula =
   'SOLICITADA' | 'CONFIRMADA' | 'RECUSADA' | 'REMARCADA' | 'CANCELADA' | 'REALIZADA';
 export type TipoNotificacao =
-  'SOLICITACAO' | 'CONFIRMACAO' | 'RECUSA' | 'REMARCACAO' | 'CANCELAMENTO' | 'LEMBRETE';
+  | 'SOLICITACAO'
+  | 'CONFIRMACAO'
+  | 'RECUSA'
+  | 'REMARCACAO'
+  | 'CANCELAMENTO'
+  | 'LEMBRETE'
+  | 'REALIZACAO';
 
 export interface UsuarioAutenticado {
   id: string;

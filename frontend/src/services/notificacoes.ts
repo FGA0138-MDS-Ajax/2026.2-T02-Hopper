@@ -1,6 +1,7 @@
 import { api } from './api';
 
-export type TipoNotificacao = 'SOLICITACAO' | 'CONFIRMACAO' | 'RECUSA' | 'REMARCACAO' | 'CANCELAMENTO' | 'LEMBRETE';
+export type TipoNotificacao =
+  'SOLICITACAO' | 'CONFIRMACAO' | 'RECUSA' | 'REMARCACAO' | 'CANCELAMENTO' | 'LEMBRETE' | 'REALIZACAO';
 
 /** Aviso exibido na aplicação (RF13). Datas em ISO 8601 no horário de Brasília. */
 export interface Notificacao {
