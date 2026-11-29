@@ -23,7 +23,7 @@ Esta seção reúne o roteiro, as execuções, os defeitos e as correções do A
 
 ## Estratégia de testes
 
-O planejamento segue o [Documento de Visão](../documento-de-visao/v1-1.md), seção 6 e Quadros 19 a 22, e o [Documento de Arquitetura](../documento-de-arquitetura/v1-1.md).
+O planejamento segue o [Documento de Visão](../documento-de-visao/v1-2.md), seção 6 e Quadros 19 a 22, e o [Documento de Arquitetura](../documento-de-arquitetura/v1-2.md).
 
 | Nível / tipo | Foco | Ferramentas | Responsáveis |
 |---|---|---|---|
@@ -44,25 +44,35 @@ Conforme o Quadro 3 do Documento de Visão, Pedro Rodrigues é responsável por 
 
 | Ambiente | Branch | Verificações |
 |---|---|---|
-| Local | `feature/*`, `fix/*` e `test/*` | Lint, unitários, integração, cobertura e ponta a ponta antes do pull request |
+| Local | `feature/*`, `fix/*`, `test/*` e `chore/*` | Lint, unitários, integração, cobertura e ponta a ponta antes do pull request |
 | Integração | `developer` | Suíte completa e validação dos critérios de aceite pelo P.O. |
-| Produção | `main` | Teste de fumaça dos fluxos principais, após a publicação |
+| Produção | `developer` até a versão final; `main` a partir dela | Teste de fumaça dos fluxos principais, após a publicação |
 
 ### Métricas
 
-As definições estão no Quadro 18 do Documento de Visão. A coleta começou ao fim da Sprint 4 (14/11/2026), com as Sprints 3 e 4 medidas em conjunto, e é repetida ao fim de cada sprint; a próxima medição é a da Sprint 5, em 26/11/2026.
+As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2). A tabela abaixo separa os registros da **Sprint 3** (20/10 a 06/11/2026, integração concluída até 09/11/2026) e da **Sprint 4** (07/11 a 14/11/2026), com a respectiva data e responsável pela coleta. A medição da **Sprint 5** será adicionada ao encerramento do ciclo.
 
-| Métrica | Meta | Sprints 3 e 4 (14/11/2026) | Análise |
+| Métrica | Meta | Sprint 3 (09/11/2026 — SM: Pedro França) | Sprint 4 (14/11/2026 — QA: Pedro Rodrigues / SM: Pedro França) |
 |---|---|---|---|
-| M4 – Conflitos de agendamento | 0 | 0 | Dentro da meta. Nenhuma reserva sobreposta foi aceita, nem com dois aceites simultâneos do mesmo horário (CT05): a regra central de confiabilidade (RF12) está comprovada, o que responde à Q1 (G1). |
-| M5 – Taxa de conclusão da sprint | ≥ 80% | 100%: 13 de 13 histórias planejadas (US01 a US13) entregues | Dentro da meta; o critério de replanejamento (menos de 70% das histórias) não foi acionado. Como as duas sprints foram medidas juntas, não há valor isolado da Sprint 3. |
-| M6 – Cobertura de testes | ≥ 70% | 98,7% (back-end) e 96,3% (front-end), em linhas | Dentro da meta, com folga: as regras de agendamento e de status estão protegidas contra regressão nas mudanças da Sprint 5 (remarcação e cancelamento). |
-| M7 – Densidade de defeitos | ≤ 0,5 por história | 0,15 por história: 2 defeitos ([DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500)) em 13 histórias | Dentro da meta. Os dois defeitos foram encontrados pelos testes ainda no desenvolvimento e corrigidos antes da entrega. |
-| M8 – Débito técnico aberto | Estável ou em queda | 0: nenhum débito técnico registrado | Dentro da meta. Os defeitos encontrados foram corrigidos sem deixar pendências para as sprints seguintes. |
-| MN1 – Taxa de confirmação dos pedidos | ≥ 50% (hipótese) | A medir ao fim da Sprint 5, com dados de teste | Servirá apenas para validar a forma de cálculo, já que não há uso real. |
-| MN2 – Tempo até a confirmação | ≤ 24 h (hipótese) | A medir ao fim da Sprint 5, com dados de teste | Servirá apenas para validar a forma de cálculo, já que não há uso real. |
+| M4 – Conflitos de agendamento | 0 | Não aplicável (agendamento e confirmação implementados na Sprint 4) | **0** (nenhuma reserva sobreposta aceita, inclusive com aceites simultâneos em CT05) |
+| M5 – Taxa de conclusão da sprint | ≥ 80% | **100%** (6 de 6 histórias planejadas — US01 a US06 — integradas na `developer` até 09/11) | **100%** (7 de 7 histórias planejadas — US07 a US13 — integradas até 14/11; acumulado de 13/13) |
+| M6 – Cobertura de testes | ≥ 70% | Coleta automatizada iniciada no fechamento da Sprint 4 (14/11) | **98,7%** (regras de negócio do back-end) e **96,3%** (front-end), em linhas |
+| M7 – Densidade de defeitos | ≤ 0,5 por história | Coleta formal consolidada com a suíte automatizada em 14/11 | **0,15 por história** (2 defeitos — [DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500) — nas 13 histórias integradas até 14/11) |
+| M8 – Débito técnico aberto | ≤ 3 débitos abertos, estável ou em queda | **0** (nenhum débito técnico aberto registrado) | **0** (nenhum débito técnico aberto ao fim da Sprint 4) |
+| MN1 – Taxa de confirmação dos pedidos | ≥ 50% (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração |
+| MN2 – Tempo até a confirmação | ≤ 24 h (hipótese) | Não aplicável (prevista para a Sprint 5) | A medir ao fim da Sprint 5, com dados de teste/demonstração |
 
-**Conclusão da medição de 14/11/2026:** todas as métricas medidas estão dentro da meta. A regra mais crítica do produto está comprovada (G1), e as entregas e a qualidade do código atendem ao planejado (G2). Por isso a equipe manteve o escopo previsto para a Sprint 5, sem replanejamento. Com a medição de 26/11/2026, a série passa a ter dois pontos, o que permite avaliar a tendência de M7 e M8.
+#### Análise da Sprint 3 (09/11/2026)
+
+- **G2 / Q2 (M5 = 100%):** dentro da meta (≥ 80%). As 6 histórias planejadas para o Incremento 1 (C01 e C02, US01 a US06) foram integradas na `developer` até 09/11/2026, após o alinhamento das frentes paralelas registrado na [Reunião 3 (04/11/2026)](../atas-reuniao/ata-reuniao-3.md), garantindo a base funcional para o Ponto de Controle (09/11 e 11/11/2026).
+- **G1 / Q1 e G2 / Q3 (M4, M6 e M7):** o fluxo de reservas (C03 e C04) e a execução oficial da suíte automatizada completa com relatório de cobertura foram consolidados na Sprint 4 (14/11/2026), mantendo-se `M8 = 0`.
+
+#### Análise da Sprint 4 (14/11/2026)
+
+- **G1 / Q1 (M4 = 0):** dentro da meta. Nenhuma reserva sobreposta foi aceita, inclusive no teste de aceites simultâneos do mesmo horário (CT05), comprovando a regra central de confiabilidade (RF12).
+- **G2 / Q2 (M5 = 100%):** dentro da meta. Todas as 7 histórias planejadas para a Sprint 4 (US07 a US13) foram integradas até 14/11/2026, encerrando o acumulado das Sprints 3 e 4 em 13 de 13 histórias antes da inspeção de 16/11/2026.
+- **G2 / Q3 (M6 = 98,7% / 96,3%; M7 = 0,15; M8 = 0):** todas dentro da meta. A cobertura protege as regras de agendamento e transições de status contra regressões na Sprint 5; os 2 defeitos encontrados durante o desenvolvimento (DEF-C01-01 e DEF-C04-01) foram corrigidos e retestados antes do encerramento, sem acúmulo de débito técnico.
+- **G3 / Q4 e Q5 (MN1 e MN2):** mantidas para medição ao fim da Sprint 5, apenas para validação técnica do cálculo com dados de teste/demonstração.
 
 ## Roteiro consolidado
 

@@ -5,10 +5,12 @@ site_url: https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/
 nav:
   - Início: "index.md"
   - Documento de Visão:
-    - Versão 1.1 (atual): documento-de-visao/v1-1.md
+    - Versão 1.2 (atual): documento-de-visao/v1-2.md
+    - Versão 1.1: documento-de-visao/v1-1.md
     - Versão 1.0: documento-de-visao/v1-0.md
   - Documento de Arquitetura:
-    - Versão 1.1 (atual): documento-de-arquitetura/v1-1.md
+    - Versão 1.2 (atual): documento-de-arquitetura/v1-2.md
+    - Versão 1.1: documento-de-arquitetura/v1-1.md
     - Versão 1.0: documento-de-arquitetura/v1-0.md
   - Qualidade:
     - Visão Geral: qualidade/index.md
@@ -19,8 +21,11 @@ nav:
     - C05 — Remarcação e Cancelamento: qualidade/c05-remarcacao-e-cancelamento.md
     - C06 — Acompanhamento: qualidade/c06-acompanhamento.md
     - Requisitos Não Funcionais: qualidade/requisitos-nao-funcionais.md
-  - Atas de Reunião:
-    - Ata 1: "atas-reuniao/ata-reuniao-1.md"
+  - Atas e Relatórios:
+    - Ata 1 (28/09/2026): "atas-reuniao/ata-reuniao-1.md"
+    - Ata 2 (02/10/2026): "atas-reuniao/ata-reuniao-2.md"
+    - Ata 3 (04/11/2026): "atas-reuniao/ata-reuniao-3.md"
+    - Relatórios de Situação: "atas-reuniao/relatorios-de-situacao.md"
 
 theme:
   name: material

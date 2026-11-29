@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600">
+  <defs>
+    <style>
+      .txt { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 16.5px; font-weight: 600; fill: #111827; text-anchor: middle; }
+      .txt-it { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 15.5px; font-weight: 500; font-style: italic; fill: #374151; text-anchor: middle; }
+      .txt-red { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: 600; font-style: italic; fill: #b91c1c; text-anchor: middle; }
+      .box-yellow { fill: #fef3c7; stroke: #b48200; stroke-width: 2.8; rx: 8; ry: 8; }
+      .box-blue { fill: #dbeafe; stroke: #2563a8; stroke-width: 2.8; rx: 8; ry: 8; }
+      .box-green { fill: #dff0d8; stroke: #4d7c32; stroke-width: 2.8; rx: 8; ry: 8; }
+      .group-box { fill: #f3f4f6; stroke: #6b7280; stroke-width: 2.2; stroke-dasharray: 8 5; rx: 8; ry: 8; }
+      .arrow { fill: none; stroke: #1f2937; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+      .arrow-red { fill: none; stroke: #b91c1c; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="head" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+    </marker>
+    <marker id="head-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <!-- Fundo branco -->
+  <rect width="1120" height="600" fill="#ffffff"/>
+
+  <!-- Loop superior: próxima sprint -->
+  <text x="560" y="34" class="txt-it">próxima sprint: retorno ao backlog com prioridades revisadas</text>
+  <path d="M 1068 370 L 1094 370 L 1094 46 L 94 46 L 94 86" class="arrow" marker-end="url(#head)"/>
+
+  <!-- Linha superior: Backlog do produto -> Planejamento -> Backlog da sprint -->
+  <rect x="20" y="92" width="148" height="96" class="box-yellow"/>
+  <text x="94" y="128" class="txt">Backlog do</text>
+  <text x="94" y="148" class="txt">produto</text>
+  <text x="94" y="168" class="txt">(P.O.)</text>
+
+  <line x1="168" y1="140" x2="206" y2="140" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="212" y="92" width="160" height="96" class="box-blue"/>
+  <text x="292" y="128" class="txt">Planejamento</text>
+  <text x="292" y="148" class="txt">da sprint</text>
+  <text x="292" y="168" class="txt">(Equipe + P.O.)</text>
+
+  <line x1="372" y1="140" x2="410" y2="140" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="416" y="92" width="160" height="96" class="box-yellow"/>
+  <text x="496" y="128" class="txt">Backlog da</text>
+  <text x="496" y="148" class="txt">sprint</text>
+  <text x="496" y="168" class="txt">(GitHub Projects)</text>
+
+  <!-- Seta do Backlog da sprint para o grupo Execução da sprint -->
+  <line x1="496" y1="188" x2="496" y2="240" class="arrow" marker-end="url(#head)"/>
+
+  <!-- Grupo tracejado: Execução da sprint -->
+  <rect x="172" y="246" width="706" height="324" class="group-box"/>
+  <text x="525" y="272" class="txt-it">Execução da sprint, com daily assíncrona para tratar impedimentos</text>
+
+  <!-- 5 caixas azuis da execução (espaçamento uniforme para setas limpas) -->
+  <rect x="190" y="338" width="118" height="96" class="box-blue"/>
+  <text x="249" y="381" class="txt">Selecionar</text>
+  <text x="249" y="401" class="txt">tarefa (issue)</text>
+
+  <line x1="308" y1="386" x2="326" y2="386" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="332" y="338" width="118" height="96" class="box-blue"/>
+  <text x="391" y="381" class="txt">Criar branch</text>
+  <text x="391" y="401" class="txt">feature/&lt;id&gt;</text>
+
+  <line x1="450" y1="386" x2="468" y2="386" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="474" y="338" width="118" height="96" class="box-blue"/>
+  <text x="533" y="381" class="txt">Codificar +</text>
+  <text x="533" y="401" class="txt">testes (XP)</text>
+
+  <line x1="592" y1="386" x2="610" y2="386" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="616" y="338" width="118" height="96" class="box-blue"/>
+  <text x="675" y="381" class="txt">Testes locais</text>
+  <text x="675" y="401" class="txt">e pull request</text>
+
+  <line x1="734" y1="386" x2="752" y2="386" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="758" y="338" width="106" height="96" class="box-blue"/>
+  <text x="811" y="381" class="txt">Revisão de</text>
+  <text x="811" y="401" class="txt">código e QA</text>
+
+  <!-- Seta curva vermelha: ajustes solicitados -->
+  <path d="M 800 336 Q 670 248 544 334" class="arrow-red" marker-end="url(#head-red)"/>
+  <text x="672" y="318" class="txt-red">ajustes solicitados</text>
+
+  <!-- Caixa verde inferior: Merge em developer (DoD atendido) -->
+  <rect x="404" y="478" width="332" height="66" class="box-green"/>
+  <text x="570" y="517" class="txt">Merge em developer (DoD atendido)</text>
+
+  <!-- Seta de Revisão de código e QA para Merge em developer -->
+  <path d="M 806 434 L 742 504" class="arrow" marker-end="url(#head)"/>
+
+  <!-- Seta curva de Merge em developer para Selecionar tarefa (próxima tarefa) -->
+  <path d="M 404 514 Q 305 516 254 440" class="arrow" marker-end="url(#head)"/>
+  <text x="266" y="544" class="txt-it">próxima tarefa</text>
+
+  <!-- Coluna direita: Revisão da sprint -> Retrospectiva -->
+  <rect x="918" y="148" width="150" height="96" class="box-green"/>
+  <text x="993" y="184" class="txt">Revisão da</text>
+  <text x="993" y="204" class="txt">sprint</text>
+  <text x="993" y="224" class="txt">(incremento)</text>
+
+  <line x1="993" y1="244" x2="993" y2="316" class="arrow" marker-end="url(#head)"/>
+
+  <rect x="918" y="322" width="150" height="96" class="box-green"/>
+  <text x="993" y="366" class="txt">Retrospectiva</text>
+  <text x="993" y="386" class="txt">(melhorias)</text>
+
+  <!-- Seta do grupo Execução da sprint para Revisão da sprint -->
+  <line x1="878" y1="304" x2="914" y2="210" class="arrow" marker-end="url(#head)"/>
+</svg>
