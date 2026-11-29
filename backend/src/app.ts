@@ -50,8 +50,8 @@ export function criarApp(dependencias: DependenciasDoApp = {}): Express {
   const agendaServico = new AgendaService({
     repositorio: new AgendaRepositorioPrisma(),
     ocupacao: {
-      listarIntervalosOcupados: (professorId, de, ate) =>
-        aulasServico.listarIntervalosOcupados(professorId, de, ate),
+      listarIntervalosOcupados: (professorId, de, ate, ignorarAulaId) =>
+        aulasServico.listarIntervalosOcupados(professorId, de, ate, ignorarAulaId),
     },
   });
 

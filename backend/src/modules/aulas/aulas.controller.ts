@@ -5,6 +5,8 @@ import {
   esquemaListarAulas,
   type EntradaAceitarAula,
   type EntradaCancelarAula,
+  type EntradaProporRemarcacao,
+  type EntradaResponderRemarcacao,
 } from './aulas.schemas';
 import type { AulasService } from './aulas.service';
 
@@ -45,6 +47,26 @@ export class AulasController {
   cancelar = async (req: Request, res: Response): Promise<void> => {
     const { motivo } = req.body as EntradaCancelarAula;
     const aula = await this.servico.cancelar(exigirUsuario(req), String(req.params.id), motivo);
+    res.status(200).json(aula);
+  };
+
+  proporRemarcacao = async (req: Request, res: Response): Promise<void> => {
+    const remarcacao = await this.servico.proporRemarcacao(
+      exigirUsuario(req),
+      String(req.params.id),
+      req.body as EntradaProporRemarcacao,
+    );
+    res.status(201).json(remarcacao);
+  };
+
+  responderRemarcacao = async (req: Request, res: Response): Promise<void> => {
+    const { aceita } = req.body as EntradaResponderRemarcacao;
+    const aula = await this.servico.responderRemarcacao(
+      exigirUsuario(req),
+      String(req.params.id),
+      String(req.params.rid),
+      aceita,
+    );
     res.status(200).json(aula);
   };
 }
