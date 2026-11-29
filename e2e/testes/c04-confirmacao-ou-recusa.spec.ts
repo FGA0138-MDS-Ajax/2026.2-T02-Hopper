@@ -29,6 +29,9 @@ test.describe('C04 — Confirmação ou recusa', () => {
     await capturar(page, testInfo, 'pedido para responder');
     await page.getByRole('button', { name: 'Aceitar' }).click();
     await expect(page.getByRole('status')).toContainText('Aula com Aluno Aceito confirmada');
+    // A aula sai dos pedidos e vai para Próximas: a evidência mostra a aula confirmada.
+    await page.getByRole('tab', { name: 'Próximas' }).click();
+    await expect(page.getByRole('article', { name: /Aluno: Aluno Aceito/ }).getByText('Confirmada')).toBeVisible();
     await capturar(page, testInfo, 'aula confirmada');
 
     // O horário deixa de aparecer como livre.
@@ -55,6 +58,9 @@ test.describe('C04 — Confirmação ou recusa', () => {
     await page.getByLabel(/Motivo da recusa/).fill('Neste dia não consigo atender');
     await page.getByRole('button', { name: 'Confirmar recusa' }).click();
     await expect(page.getByRole('status')).toContainText('Pedido de Aluno Recusado recusado');
+    // O pedido recusado fica no Histórico: a evidência mostra o status e o motivo.
+    await page.getByRole('tab', { name: 'Histórico' }).click();
+    await expect(page.getByRole('article', { name: /Aluno: Aluno Recusado/ }).getByText('Recusada')).toBeVisible();
     await capturar(page, testInfo, 'pedido recusado');
 
     // O horário continua livre para outros alunos.

@@ -128,7 +128,46 @@ export async function entrarComo(page: Page, conta: Conta): Promise<void> {
   );
 }
 
-/** Anexa ao relatório uma captura da tela inteira, como evidência do passo. */
+/**
+ * Anexa ao relatório uma captura da página inteira, como evidência do passo. Espera as respostas da
+ * API (para não capturar a tela ainda carregando) e volta ao topo: com a página rolada, o cabeçalho
+ * fixo aparecia no meio da imagem.
+ */
 export async function capturar(page: Page, testInfo: TestInfo, nome: string): Promise<void> {
-  await testInfo.attach(nome, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const imagem = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  await testInfo.attach(nome, { body: imagem, contentType: 'image/png' });
+}
+
+/** O professor confirma a aula pela API. */
+export async function aceitarAula(professor: Professor, aulaId: string): Promise<void> {
+  await chamar('PATCH', `/aulas/${aulaId}/aceitar`, {}, professor.token);
+}
+
+/** O professor recusa o pedido pela API. */
+export async function recusarAula(professor: Professor, aulaId: string): Promise<void> {
+  await chamar('PATCH', `/aulas/${aulaId}/recusar`, {}, professor.token);
+}
+
+/** Aluno ou professor cancela a aula pela API. */
+export async function cancelarAula(conta: Conta, aulaId: string, motivo: string): Promise<void> {
+  await chamar('PATCH', `/aulas/${aulaId}/cancelar`, { motivo }, conta.token);
+}
+
+/** Aluno com uma aula já confirmada pelo professor, num horário livre com folga. */
+export async function aulaConfirmada(
+  aluno: Conta,
+  professor: Professor,
+): Promise<{ aulaId: string; horario: Horario }> {
+  const horario = await horarioLivreComFolga(professor.professorId);
+  const aulaId = await solicitarAula(aluno, professor, horario);
+  await aceitarAula(professor, aulaId);
+  return { aulaId, horario };
+}
+
+/** O horário continua na lista de horários livres do professor? */
+export async function continuaLivre(professorId: string, inicio: string): Promise<boolean> {
+  const alvo = new Date(inicio).getTime();
+  return (await horariosLivres(professorId)).some((livre) => new Date(livre.inicio).getTime() === alvo);
 }
