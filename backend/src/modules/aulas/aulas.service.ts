@@ -136,8 +136,8 @@ export class AulasService {
     usuario: UsuarioAutenticado,
     consulta: EntradaListarAulas,
   ): Promise<Pagina<AulaResumo>> {
-    const { status, de, ate, pagina, limite } = consulta;
-    const filtro: FiltroListagemAulas = { status, de, ate };
+    const { status, de, ate, ordem, pagina, limite } = consulta;
+    const filtro: FiltroListagemAulas = { status, de, ate, ordem };
     let vencidas: FiltroAulasVencidas;
     if (usuario.perfil === 'ALUNO') {
       filtro.alunoId = usuario.id;

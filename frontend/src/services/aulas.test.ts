@@ -28,6 +28,16 @@ describe('serviço de aulas (rotas e corpo enviados à API)', () => {
     });
   });
 
+  it('listarAulas envia vários status separados por vírgula e a ordem', async () => {
+    api = simularApi({ itens: [], total: 0, pagina: 1 });
+
+    await listarAulas({ status: ['CONFIRMADA', 'REMARCADA'], ordem: 'asc', limite: 10 });
+
+    expect(api.unica()).toMatchObject({
+      params: { status: 'CONFIRMADA,REMARCADA', ordem: 'asc', limite: 10 },
+    });
+  });
+
   it('obterAula codifica o id na rota', async () => {
     api = simularApi({ id: 'a/1' });
 

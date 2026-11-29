@@ -230,6 +230,43 @@ describe('GET /aulas', () => {
     expect(paginaUm.body.total).toBe(3);
   });
 
+  it('aceita vários status e a ordem do calendário (aba Próximas)', async () => {
+    const confirmada = await solicitarEObterId(aluno, horario(4, 9));
+    const remarcada = await solicitarEObterId(aluno, horario(2, 9));
+    await solicitarEObterId(aluno, horario(3, 9));
+    await aceitar(professor, confirmada);
+    await aceitar(professor, remarcada);
+    await prisma.aula.update({ where: { id: remarcada }, data: { status: 'REMARCADA' } });
+
+    const virgula = await request(app)
+      .get('/api/v1/aulas?status=CONFIRMADA,REMARCADA&ordem=asc')
+      .set(autorizado(aluno.token));
+    expect(virgula.status).toBe(200);
+    expect(virgula.body.total).toBe(2);
+    // Da mais próxima para a mais distante.
+    expect(virgula.body.itens.map((item: { id: string }) => item.id)).toEqual([
+      remarcada,
+      confirmada,
+    ]);
+
+    const repetido = await request(app)
+      .get('/api/v1/aulas?status=CONFIRMADA&status=REMARCADA')
+      .set(autorizado(aluno.token));
+    expect(repetido.body.total).toBe(2);
+    // Sem ordem, continua da mais recente para a mais antiga.
+    expect(repetido.body.itens.map((item: { id: string }) => item.id)).toEqual([
+      confirmada,
+      remarcada,
+    ]);
+
+    for (const consulta of ['status=CONFIRMADA,QUALQUER', 'status=,', 'ordem=aleatoria']) {
+      const invalida = await request(app)
+        .get(`/api/v1/aulas?${consulta}`)
+        .set(autorizado(aluno.token));
+      expect(invalida.status).toBe(422);
+    }
+  });
+
   it('valida os filtros e exige login', async () => {
     const invalido = await request(app)
       .get('/api/v1/aulas?status=QUALQUER')

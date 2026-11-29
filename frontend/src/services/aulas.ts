@@ -60,7 +60,10 @@ export interface AulaDetalhe extends Aula {
 }
 
 export interface FiltrosAulas {
-  status?: StatusAula;
+  /** Um status ou vários (a API recebe separados por vírgula). */
+  status?: StatusAula | StatusAula[];
+  /** desc (padrão da API): da mais recente para a mais antiga; asc: na ordem do calendário. */
+  ordem?: 'asc' | 'desc';
   de?: string;
   ate?: string;
   pagina?: number;
@@ -75,7 +78,9 @@ export interface PaginaDeAulas {
 
 /** RF17/RF18: aulas do usuário logado (do aluno ou do professor), da mais recente para a mais antiga. */
 export async function listarAulas(filtros: FiltrosAulas): Promise<PaginaDeAulas> {
-  const { data } = await api.get<PaginaDeAulas>('/aulas', { params: filtros });
+  const { status, ...resto } = filtros;
+  const params = status === undefined ? resto : { ...resto, status: [status].flat().join(',') };
+  const { data } = await api.get<PaginaDeAulas>('/aulas', { params });
   return data;
 }
 
