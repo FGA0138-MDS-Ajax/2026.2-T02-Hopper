@@ -69,8 +69,8 @@ Registre cada execução abaixo, da mais recente para a mais antiga.
 | Campo | Valor |
 |---|---|
 | Responsável | Pedro França |
-| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
-| Motivo | Reteste do DEF-C03-01 na execução completa da Sprint 5 (`npm run testes`, às 02h38) |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `6386b10`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Reteste do DEF-C03-01 na execução completa da Sprint 5 (`npm run testes`, às 03h17) |
 | Casos executados | CT12, CT12.1, CT14, CT14.2 a CT14.4 |
 
 | Caso | Observado | Status |
@@ -86,11 +86,11 @@ Saída dos testes automatizados (`npm run testes`, na raiz):
 Back-end — testes de integração:
   98 de 98 aprovados
 Sistema (Playwright):
-  ok 14 › CT12 — telas principais em 360 px, sem rolagem horizontal (8.1s)
+  ok 14 › CT12 — telas principais em 360 px, sem rolagem horizontal (8.2s)
   14 de 14 aprovados
 ```
 
-Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html), com a captura de cada tela em 360 px.
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_03-19-42/html/index.html), com a captura de cada tela em 360 px.
 
 **Resultado:** 6 casos executados, 6 aprovados; DEF-C03-01 corrigido.
 

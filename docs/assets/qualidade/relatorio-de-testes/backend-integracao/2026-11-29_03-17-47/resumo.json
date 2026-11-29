@@ -1,0 +1,23 @@
+{
+  "tipo": "backend-integracao",
+  "titulo": "Back-end — testes de integração (banco de teste)",
+  "carimbo": "2026-11-29_03-17-47",
+  "inicio": "29/11/2026 03:17:47",
+  "duracao": 65.649,
+  "situacao": "APROVADO",
+  "codigo": 0,
+  "totais": {
+    "total": 98,
+    "aprovados": 98,
+    "falharam": 0,
+    "ignorados": 0
+  },
+  "cobertura": null,
+  "branch": "integracao/sprint5-local",
+  "commit": "6386b10",
+  "alterado": false,
+  "comando": "vitest run --project integration --reporter=default --reporter=json --outputFile.json=../relatorios/backend-integracao/2026-11-29_03-17-47/resultado.json --includeTaskLocation",
+  "relatorios": [
+    "html/index.html"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "tipo": "e2e",
+  "titulo": "Sistema — Playwright (ponta a ponta)",
+  "carimbo": "2026-11-29_03-19-42",
+  "inicio": "29/11/2026 03:19:42",
+  "duracao": 60.187,
+  "situacao": "APROVADO",
+  "codigo": 0,
+  "totais": {
+    "total": 14,
+    "aprovados": 14,
+    "falharam": 0,
+    "instaveis": 0,
+    "ignorados": 0
+  },
+  "cobertura": null,
+  "branch": "integracao/sprint5-local",
+  "commit": "6386b10",
+  "alterado": false,
+  "comando": "playwright test",
+  "relatorios": [
+    "html/index.html"
+  ]
+}

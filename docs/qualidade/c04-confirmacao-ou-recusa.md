@@ -91,8 +91,8 @@ Registre cada execução abaixo, da mais recente para a mais antiga.
 | Campo | Valor |
 |---|---|
 | Responsável | Pedro França |
-| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
-| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 02h38), para confirmar que as mudanças da sprint não quebraram este cenário |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `6386b10`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 03h17), para confirmar que as mudanças da sprint não quebraram este cenário |
 | Casos executados | CT05, CT05.1 a CT05.5, CT06, CT06.1 a CT06.4, CT07, CT07.1 a CT07.3 |
 
 | Caso | Observado | Status |
@@ -107,7 +107,7 @@ Front-end: 222 aprovados
 Sistema (Playwright): ok 7 e 8 › CT06 e CT07; 14 de 14 aprovados
 ```
 
-Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html).
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_03-19-42/html/index.html).
 
 **Resultado:** 15 casos executados, 15 aprovados, sem regressão.
 

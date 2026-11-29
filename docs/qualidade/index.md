@@ -1,6 +1,6 @@
 # Visão Geral da Qualidade
 
-Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados, a da Sprint 5, feita nesse dia às 02h38.
+Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados, a da Sprint 5, feita nesse dia às 03h17.
 
 !!! success "Relatório de testes: última execução (29/11/2026)"
     510 de 510 testes automatizados aprovados: 176 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright, e guarda também a execução de 14/11/2026.
@@ -8,7 +8,7 @@ Esta seção reúne o roteiro, as execuções, os defeitos e as correções do A
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
 !!! note "Código testado"
-    A execução de 29/11/2026 rodou na branch local `integracao/sprint5-local` (commit `1443cdc`). Essa branch junta a `developer` (`7e08b34`) com os PRs da Sprint 5 ainda em revisão:
+    A execução de 29/11/2026 rodou na branch local `integracao/sprint5-local` (commit `6386b10`). Essa branch junta a `developer` (`7e08b34`) com os PRs da Sprint 5 ainda em revisão:
     - #45: remarcação;
     - #46: `npm run dev`;
     - #47: testes de integração;
