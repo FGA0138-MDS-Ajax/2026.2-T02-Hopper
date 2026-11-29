@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { SENHA, capturar, criarConta, emailUnico } from '../apoio/api';
+import { SENHA, capturar, criarConta, criarProfessor, emailUnico } from '../apoio/api';
 
 // C01 — Cadastro e autenticação de usuários (RF01, RF02)
 
 test.describe('C01 — Cadastro e autenticação', () => {
   test('CT01 — aluno se cadastra e vai para a busca de professores', async ({ page }, testInfo) => {
+    // Este é o primeiro teste: sem um professor, a busca abriria vazia na evidência.
+    await criarProfessor('Professora Vitrine');
     await page.goto('/cadastro');
     await expect(page.getByRole('radio', { name: /Quero aprender/ })).toBeChecked();
     await page.getByLabel('Nome completo').fill('Aluno de Teste');
@@ -18,6 +20,7 @@ test.describe('C01 — Cadastro e autenticação', () => {
 
     await expect(page).toHaveURL(/\/professores$/);
     await expect(page.getByRole('link', { name: /Olá, Aluno/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver horários de Professora Vitrine' })).toBeVisible();
     await capturar(page, testInfo, 'aluno logado na busca de professores');
   });
 

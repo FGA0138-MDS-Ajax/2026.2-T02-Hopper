@@ -128,9 +128,16 @@ export async function entrarComo(page: Page, conta: Conta): Promise<void> {
   );
 }
 
-/** Anexa ao relatório uma captura da tela inteira, como evidência do passo. */
+/**
+ * Anexa ao relatório uma captura da página inteira, como evidência do passo. Espera as respostas da
+ * API (para não capturar a tela ainda carregando) e volta ao topo: com a página rolada, o cabeçalho
+ * fixo aparecia no meio da imagem.
+ */
 export async function capturar(page: Page, testInfo: TestInfo, nome: string): Promise<void> {
-  await testInfo.attach(nome, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const imagem = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  await testInfo.attach(nome, { body: imagem, contentType: 'image/png' });
 }
 
 /** O professor confirma a aula pela API. */
