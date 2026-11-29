@@ -328,7 +328,9 @@ describe('PaginaMeuPerfil', () => {
 
       expect(await screen.findByText('Use no máximo 50 faixas de horário.')).toBeInTheDocument();
       expect(salvarGrade).not.toHaveBeenCalled();
-    });
+      // A tela monta 51 faixas; com a medição de cobertura, o teste passava perto dos 5 s padrão
+      // e às vezes estourava o tempo (2 de 4 execuções completas em 29/11/2026).
+    }, 15_000);
   });
 
   describe('aba Bloqueios', () => {
