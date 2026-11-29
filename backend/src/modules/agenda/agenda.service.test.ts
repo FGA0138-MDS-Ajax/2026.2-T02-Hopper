@@ -33,6 +33,47 @@ function criarServico(repositorio = criarRepositorio()) {
 const gradeSegunda = [{ diaSemana: 1, horaInicio: '08:00', horaFim: '12:00' }];
 
 describe('AgendaService', () => {
+  describe('consultas do professor', () => {
+    it('devolve a grade semanal do professor autenticado', async () => {
+      const { servico, repositorio } = criarServico();
+      repositorio.listarGrade.mockResolvedValue(gradeSegunda);
+
+      expect(await servico.obterGrade('u1')).toEqual(gradeSegunda);
+      expect(repositorio.buscarProfessorIdPorUsuario).toHaveBeenCalledWith('u1');
+      expect(repositorio.listarGrade).toHaveBeenCalledWith('p1');
+    });
+
+    it('lista só os bloqueios que ainda vão acontecer', async () => {
+      const { servico, repositorio } = criarServico();
+      const bloqueio: BloqueioDados = {
+        id: 'b1',
+        professorId: 'p1',
+        inicio: SEGUNDA_9H,
+        fim: SEGUNDA_10H,
+        motivo: 'Consulta médica',
+      };
+      repositorio.listarBloqueiosFuturos.mockResolvedValue([bloqueio]);
+
+      expect(await servico.listarBloqueios('u1')).toEqual([bloqueio]);
+      expect(repositorio.listarBloqueiosFuturos).toHaveBeenCalledWith('p1', AGORA);
+    });
+
+    it('sem relógio injetado, usa a hora atual', async () => {
+      const repositorio = criarRepositorio();
+      const ocupacao: Mocked<ProvedorDeOcupacao> = {
+        listarIntervalosOcupados: vi.fn().mockResolvedValue([]),
+      };
+      const servico = new AgendaService({ repositorio, ocupacao });
+      const antes = Date.now();
+
+      await servico.listarBloqueios('u1');
+
+      const [, agora] = repositorio.listarBloqueiosFuturos.mock.calls[0];
+      expect(agora.getTime()).toBeGreaterThanOrEqual(antes);
+      expect(agora.getTime()).toBeLessThanOrEqual(Date.now());
+    });
+  });
+
   describe('grade semanal', () => {
     it('substitui a grade e devolve a grade gravada', async () => {
       const { servico, repositorio } = criarServico();
