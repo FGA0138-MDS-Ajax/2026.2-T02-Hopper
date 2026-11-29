@@ -36,8 +36,6 @@ interface Aba {
   vazio: string;
   /** Monta os filtros da API; "agora" separa o que ainda vai acontecer. */
   filtros: (agora: string) => FiltrosAulas;
-  /** A API lista da mais recente para a mais antiga; as próximas aulas ficam melhores na ordem do calendário. */
-  ordemDoCalendario?: boolean;
 }
 
 function abasDoPapel(papel: Papel): Aba[] {
@@ -49,8 +47,8 @@ function abasDoPapel(papel: Papel): Aba[] {
         papel === 'ALUNO'
           ? 'Nenhuma aula confirmada por enquanto. Quando o professor aceitar um pedido, a aula aparece aqui.'
           : 'Nenhuma aula confirmada por enquanto. As aulas que você aceitar aparecem aqui.',
-      filtros: (agora) => ({ status: 'CONFIRMADA', de: agora }),
-      ordemDoCalendario: true,
+      // Uma consulta só, já na ordem do calendário: a paginação vale para as duas situações juntas.
+      filtros: (agora) => ({ status: ['CONFIRMADA', 'REMARCADA'], de: agora, ordem: 'asc' }),
     },
     {
       id: 'pendentes',
@@ -59,8 +57,7 @@ function abasDoPapel(papel: Papel): Aba[] {
         papel === 'ALUNO'
           ? 'Nenhum pedido aguardando resposta.'
           : 'Nenhum pedido novo. Quando um aluno solicitar uma aula, ela aparece aqui.',
-      filtros: (agora) => ({ status: 'SOLICITADA', de: agora }),
-      ordemDoCalendario: true,
+      filtros: (agora) => ({ status: 'SOLICITADA', de: agora, ordem: 'asc' }),
     },
     {
       id: 'historico',
@@ -103,7 +100,6 @@ function ListaDaAba({
   const [dataInicial, setDataInicial] = useState('');
   const [dataFinal, setDataFinal] = useState('');
 
-  const ehProximas = aba.id === 'proximas';
   const ehHistorico = aba.id === 'historico';
   const temFiltroAtivo = ehHistorico && Boolean(statusFiltro || dataInicial || dataFinal);
   const intervaloInvalido = Boolean(dataInicial && dataFinal && dataInicial > dataFinal);
@@ -116,30 +112,14 @@ function ListaDaAba({
       }
     : {};
 
-  const consultaPrincipal = useAulas({
+  const { data, isPending, isError, isPlaceholderData, refetch } = useAulas({
     ...aba.filtros(agora),
     ...filtrosHistorico,
     pagina,
     limite: AULAS_POR_PAGINA,
   });
-
-  // O back-end aceita apenas um status por consulta; em "Próximas", buscamos também aulas remarcadas futuras.
-  const consultaRemarcadas = useAulas({ status: 'REMARCADA', de: agora, pagina, limite: AULAS_POR_PAGINA }, ehProximas);
-
-  const isPending = consultaPrincipal.isPending || (ehProximas && consultaRemarcadas.isPending);
-  const isError = consultaPrincipal.isError || (ehProximas && consultaRemarcadas.isError);
-  const isPlaceholderData = consultaPrincipal.isPlaceholderData || (ehProximas && consultaRemarcadas.isPlaceholderData);
-  const itens = ehProximas
-    ? [...(consultaPrincipal.data?.itens ?? []), ...(consultaRemarcadas.data?.itens ?? [])]
-    : (consultaPrincipal.data?.itens ?? []);
-  const total = ehProximas
-    ? Math.max(consultaPrincipal.data?.total ?? 0, consultaRemarcadas.data?.total ?? 0)
-    : (consultaPrincipal.data?.total ?? 0);
-
-  function refetch() {
-    consultaPrincipal.refetch();
-    if (ehProximas) consultaRemarcadas.refetch();
-  }
+  const itens = data?.itens ?? [];
+  const total = data?.total ?? 0;
 
   function alterarStatus(valor: string) {
     setStatusFiltro(valor as StatusAula | '');
@@ -276,16 +256,13 @@ function ListaDaAba({
     );
   }
 
-  const aulas = aba.ordemDoCalendario
-    ? [...itens].sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime())
-    : itens;
   const totalDePaginas = Math.max(1, Math.ceil(total / AULAS_POR_PAGINA));
 
   return (
     <>
       {barraDeFiltros}
       <ul className={`space-y-3 transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}>
-        {aulas.map((aula) => (
+        {itens.map((aula) => (
           <li key={aula.id}>
             <CartaoAula aula={aula} papel={papel} aoConcluirAcao={aoConcluirAcao} />
           </li>

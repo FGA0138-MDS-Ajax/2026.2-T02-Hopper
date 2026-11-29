@@ -255,13 +255,19 @@ describe('AulasService', () => {
   });
 
   describe('listar', () => {
-    const consulta = { pagina: 2, limite: 5 };
+    const consulta = { pagina: 2, limite: 5, ordem: 'desc' as const };
 
     it('lista somente as aulas do aluno autenticado', async () => {
       const { servico, repositorio } = criarServico();
-      const pagina = await servico.listar(aluno, { ...consulta, status: 'CONFIRMADA' });
+      const pagina = await servico.listar(aluno, { ...consulta, status: ['CONFIRMADA'] });
       expect(repositorio.listar).toHaveBeenCalledWith(
-        { alunoId: 'u-aluno', status: 'CONFIRMADA', de: undefined, ate: undefined },
+        {
+          alunoId: 'u-aluno',
+          status: ['CONFIRMADA'],
+          de: undefined,
+          ate: undefined,
+          ordem: 'desc',
+        },
         { pagina: 2, limite: 5, pular: 5 },
       );
       expect(pagina).toEqual({ itens: [resumo], total: 1, pagina: 2 });
@@ -272,7 +278,27 @@ describe('AulasService', () => {
       await servico.listar(professorUsuario, { ...consulta, de: INICIO, ate: FIM });
       expect(usuarios.obterProfessorIdPorUsuario).toHaveBeenCalledWith('u-prof');
       expect(repositorio.listar).toHaveBeenCalledWith(
-        { professorId: 'p1', status: undefined, de: INICIO, ate: FIM },
+        { professorId: 'p1', status: undefined, de: INICIO, ate: FIM, ordem: 'desc' },
+        { pagina: 2, limite: 5, pular: 5 },
+      );
+    });
+
+    it('repassa vários status e a ordem do calendário (aba Próximas)', async () => {
+      const { servico, repositorio } = criarServico();
+      await servico.listar(aluno, {
+        ...consulta,
+        status: ['CONFIRMADA', 'REMARCADA'],
+        de: AGORA,
+        ordem: 'asc',
+      });
+      expect(repositorio.listar).toHaveBeenCalledWith(
+        {
+          alunoId: 'u-aluno',
+          status: ['CONFIRMADA', 'REMARCADA'],
+          de: AGORA,
+          ate: undefined,
+          ordem: 'asc',
+        },
         { pagina: 2, limite: 5, pular: 5 },
       );
     });

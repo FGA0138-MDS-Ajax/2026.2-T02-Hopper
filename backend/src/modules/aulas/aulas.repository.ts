@@ -77,9 +77,11 @@ export interface NovaAula {
 export interface FiltroListagemAulas {
   alunoId?: string;
   professorId?: string;
-  status?: StatusAula;
+  status?: StatusAula[];
   de?: Date;
   ate?: Date;
+  /** Ordem pelo início da aula; o padrão é da mais recente para a mais antiga. */
+  ordem?: 'asc' | 'desc';
 }
 
 export interface FiltroAulasVencidas {
@@ -244,7 +246,7 @@ function montarFiltro(filtro: FiltroListagemAulas): Prisma.AulaWhereInput {
   return {
     ...(filtro.alunoId ? { alunoId: filtro.alunoId } : {}),
     ...(filtro.professorId ? { professorId: filtro.professorId } : {}),
-    ...(filtro.status ? { status: filtro.status } : {}),
+    ...(filtro.status?.length ? { status: { in: filtro.status } } : {}),
     ...(filtro.de || filtro.ate ? { inicio: periodo } : {}),
   };
 }
@@ -277,7 +279,7 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
       prisma.aula.findMany({
         where,
         include: inclusaoResumo,
-        orderBy: [{ inicio: 'desc' }, { id: 'asc' }],
+        orderBy: [{ inicio: filtro.ordem ?? 'desc' }, { id: 'asc' }],
         skip: paginacao.pular,
         take: paginacao.limite,
       }),

@@ -48,9 +48,24 @@ export const esquemaCriarAula = z
     path: ['fim'],
   });
 
+/**
+ * Um ou mais status, separados por vírgula (?status=CONFIRMADA,REMARCADA) ou repetidos
+ * (?status=CONFIRMADA&status=REMARCADA). A aba "Próximas" pede as confirmadas e as remarcadas juntas.
+ */
+const esquemaFiltroDeStatus = z.preprocess(
+  (valor) =>
+    (Array.isArray(valor) ? valor.join(',') : String(valor))
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  z.array(esquemaStatusAula).min(1),
+);
+
 export const esquemaListarAulas = esquemaPaginacao
   .extend({
-    status: esquemaStatusAula.optional(),
+    status: esquemaFiltroDeStatus.optional(),
+    /** desc (padrão): da mais recente para a mais antiga; asc: na ordem do calendário. */
+    ordem: z.enum(['asc', 'desc']).default('desc'),
     de: esquemaDataHora.optional(),
     ate: esquemaDataHora.optional(),
   })

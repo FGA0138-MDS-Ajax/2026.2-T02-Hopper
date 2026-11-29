@@ -97,8 +97,11 @@ function abrir(url = '/minhas-aulas') {
 }
 
 /** Responde a listagem conforme o status pedido. */
+/** Responde como a API: com vários status, junta as aulas de cada um. */
 function listarPorStatus(porStatus: Partial<Record<string, Aula[]>>) {
-  listarMock.mockImplementation(async (filtros: FiltrosAulas) => pagina(porStatus[filtros.status ?? 'TODAS'] ?? []));
+  listarMock.mockImplementation(async (filtros: FiltrosAulas) =>
+    pagina([filtros.status ?? 'TODAS'].flat().flatMap((status) => porStatus[status] ?? [])),
+  );
 }
 
 describe('PaginaMinhasAulas', () => {
@@ -121,18 +124,15 @@ describe('PaginaMinhasAulas', () => {
       abrir();
 
       const cartao = await screen.findByRole('article', { name: /Aula de Matemática, com Ana Souza/ });
+      // Uma consulta só para confirmadas e remarcadas, na ordem do calendário.
       expect(listarMock).toHaveBeenCalledWith({
-        status: 'CONFIRMADA',
+        status: ['CONFIRMADA', 'REMARCADA'],
         de: AGORA.toISOString(),
+        ordem: 'asc',
         pagina: 1,
         limite: 10,
       });
-      expect(listarMock).toHaveBeenCalledWith({
-        status: 'REMARCADA',
-        de: AGORA.toISOString(),
-        pagina: 1,
-        limite: 10,
-      });
+      expect(listarMock).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'REMARCADA' }));
       expect(screen.getByRole('tab', { name: 'Próximas' })).toHaveAttribute('aria-selected', 'true');
       expect(within(cartao).getByText('Confirmada')).toBeInTheDocument();
       expect(within(cartao).getByText('14h às 15h')).toBeInTheDocument();
@@ -174,18 +174,29 @@ describe('PaginaMinhasAulas', () => {
       expect(within(cartao).getByText('Aula semanal')).toBeInTheDocument();
     });
 
-    it('mostra as próximas aulas na ordem do calendário', async () => {
+    it('mostra as próximas aulas na ordem do calendário, confirmadas e remarcadas juntas', async () => {
+      // A API devolve na ordem pedida (ordem: 'asc'); a página mantém essa ordem entre as páginas.
       listarPorStatus({
         CONFIRMADA: [
-          aula({ id: 'tarde', inicio: '2026-11-20T14:00:00.000-03:00', fim: '2026-11-20T15:00:00.000-03:00' }),
           aula({ id: 'cedo', inicio: '2026-11-10T08:00:00.000-03:00', fim: '2026-11-10T09:00:00.000-03:00' }),
+        ],
+        REMARCADA: [
+          aula({
+            id: 'tarde',
+            status: 'REMARCADA',
+            inicio: '2026-11-20T14:00:00.000-03:00',
+            fim: '2026-11-20T15:00:00.000-03:00',
+          }),
         ],
       });
       abrir();
 
       const cartoes = await screen.findAllByRole('article');
+      expect(cartoes).toHaveLength(2);
       expect(within(cartoes[0]).getByText('8h às 9h')).toBeInTheDocument();
       expect(within(cartoes[1]).getByText('14h às 15h')).toBeInTheDocument();
+      expect(within(cartoes[1]).getByText('Remarcada')).toBeInTheDocument();
+      expect(listarMock).toHaveBeenCalledWith(expect.objectContaining({ ordem: 'asc' }));
     });
 
     it('troca de aba e guarda a escolha na URL', async () => {
