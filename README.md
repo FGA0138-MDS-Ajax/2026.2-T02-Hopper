@@ -3,7 +3,7 @@
 > Projeto desenvolvido para a disciplina de **Métodos de Desenvolvimento de Software (MDS)**
 > Universidade de Brasília — FCTE/FGA | Prof. Ricardo Ajax Dias Kosloski
 
-O **AulaCerta** é uma aplicação web responsiva que organiza o agendamento de aulas particulares. O professor publica as matérias, os níveis, o valor da hora-aula e a grade semanal de horários; o aluno encontra um professor e solicita a aula, avulsa ou semanal; o professor confirma ou recusa, e o sistema impede dois agendamentos no mesmo horário. Os dois acompanham o status de cada aula e recebem notificações pela própria plataforma, sem depender de conversas soltas no WhatsApp.
+O **AulaCerta** é uma aplicação web responsiva que organiza o agendamento de aulas particulares. O professor publica as matérias, os níveis, o valor da hora-aula e a grade semanal de horários; o aluno encontra um professor e solicita a aula, avulsa ou semanal; o professor confirma ou recusa, e o sistema impede dois agendamentos no mesmo horário. Os dois acompanham cada aula até ela acontecer: remarcam ou cancelam pela plataforma, consultam o histórico e recebem notificações e lembretes, sem depender de conversas soltas no WhatsApp.
 
 ## Aplicação no ar
 
@@ -24,23 +24,23 @@ Para testar, entre com uma das [contas de demonstração](#contas-de-demonstraç
 
 | Página | Conteúdo |
 |---|---|
-| [Documento de Visão](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-visao/v1-1/) | Problema, requisitos, histórias de usuário, processo e roteiro de testes |
-| [Documento de Arquitetura](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-arquitetura/v1-1/) | Visão arquitetural, camadas, modelo de dados e implantação |
+| [Documento de Visão](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-visao/v1-2/) | Problema, requisitos, histórias de usuário, processo e roteiro de testes |
+| [Documento de Arquitetura](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-arquitetura/v1-2/) | Visão arquitetural, camadas, modelo de dados e implantação |
 | [Qualidade e testes](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/qualidade/) | Casos de teste por cenário, defeitos, correções e cobertura |
-| [Relatório de testes](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/assets/qualidade/relatorio-de-testes/index.html) | Resultado da última execução dos testes automatizados |
+| [Relatório de testes](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/assets/qualidade/relatorio-de-testes/index.html) | Todas as execuções publicadas dos testes automatizados, com log, cobertura e capturas de tela |
 
 ---
 
 ## Funcionalidades
 
-| Para quem | O que já funciona |
+| Para quem | O que funciona |
 |---|---|
 | Todos | Cadastro como aluno ou professor, com consentimento (LGPD); login e saída; recuperação de senha por e-mail; edição de nome e telefone |
 | Professor | Perfil com matérias e níveis, modalidades (online, presencial ou em domicílio), valor da hora-aula e apresentação; grade semanal de horários; bloqueios pontuais (feriados, compromissos); aceite ou recusa dos pedidos |
 | Aluno | Busca de professores por matéria, nível e modalidade; perfil público com os horários realmente livres; solicitação de aula avulsa ou semanal (de 2 a 12 semanas) |
-| Aluno e professor | "Minhas aulas" com próximas aulas, pedidos pendentes e histórico; notificações com contador de não lidas; contato do outro participante liberado só depois da confirmação |
+| Aluno e professor | "Minhas aulas" com próximas aulas, pedidos pendentes e histórico com filtros por status e período; remarcação (um propõe o novo horário e o outro aceita ou recusa); cancelamento com motivo, que libera o horário; aula marcada como realizada depois do horário; notificações com contador de não lidas e lembrete das aulas das próximas 24 h; contato do outro participante liberado só depois da confirmação |
 
-Previstos para a Sprint 5 (16/11 a 26/11/2026): remarcação, cancelamento, filtros do histórico e lembretes.
+Todos os 18 requisitos funcionais do semestre (13 obrigatórios) e os 3 não funcionais estão implementados e testados. Administração da plataforma, anotações e avaliação de aulas ficaram para versões futuras.
 
 ---
 
@@ -127,6 +127,8 @@ As URLs desses bancos já estão no `backend/.env.example`.
 **Opção B: Neon.** Crie um projeto, copie a URL de conexão para `DATABASE_URL` e crie um segundo banco (ou uma branch do Neon) para `DATABASE_URL_TESTE`.
 
 > O banco de testes é **apagado** a cada execução dos testes de integração e de sistema. Ele precisa ser diferente do banco do sistema; os testes se recusam a rodar se as duas URLs forem iguais.
+>
+> **Nunca** aponte `DATABASE_URL_TESTE` para o banco de produção (o banco do Render, no Neon): os testes apagariam todos os dados do site publicado. Use um banco local ou uma branch separada do Neon.
 
 ### 3. Configure e inicie o back-end (API)
 
@@ -146,7 +148,7 @@ Variáveis do `backend/.env`:
 | Variável | Obrigatória | Descrição |
 |---|---|---|
 | `DATABASE_URL` | Sim | Banco do sistema |
-| `DATABASE_URL_TESTE` | Para os testes | Banco separado, usado só pelos testes de integração e de sistema |
+| `DATABASE_URL_TESTE` | Para os testes | Banco separado, usado só pelos testes de integração e de sistema. Nunca o banco de produção |
 | `JWT_SECRET` | Sim | Segredo do token, com pelo menos 32 caracteres |
 | `JWT_EXPIRES_IN` | Não | Validade do token (padrão: `2h`) |
 | `PORT` | Não | Porta da API (padrão: `3333`) |
@@ -302,8 +304,8 @@ Pelo menos **70%** em instruções, ramificações, funções e linhas. Abaixo d
 │   │       ├── auth/            # Cadastro, login e recuperação de senha
 │   │       ├── usuarios/        # Conta, perfil do professor, busca e matérias
 │   │       ├── agenda/          # Grade semanal e bloqueios
-│   │       ├── aulas/           # Solicitação, aceite, recusa e detalhes da aula
-│   │       └── notificacoes/    # Notificações na aplicação
+│   │       ├── aulas/           # Solicitação, aceite, recusa, remarcação, cancelamento e histórico
+│   │       └── notificacoes/    # Notificações e lembretes na aplicação
 │   └── tests/integration/       # Testes de integração com o banco de teste
 ├── frontend/                    # Aplicação React
 │   └── src/
@@ -316,7 +318,7 @@ Pelo menos **70%** em instruções, ramificações, funções e linhas. Abaixo d
 └── e2e/                         # Testes de sistema (Playwright)
     ├── playwright.config.ts     # Sobe a API (porta 3334) e o site (porta 5174) para os testes
     ├── apoio/                   # Preparação do banco de teste e chamadas à API
-    └── testes/                  # Um arquivo por cenário (C01 a C04 e RNF02)
+    └── testes/                  # Um arquivo por cenário (C01 a C06 e RNF02)
 ```
 
 ### Rotas do site
@@ -333,7 +335,7 @@ Relativas a `http://localhost:5173`. "Logado" significa que a página exige logi
 | `/recuperar-senha` e `/redefinir-senha` | Recuperação de senha | Público |
 | `/privacidade` | Política de privacidade | Público |
 | `/meu-perfil` | Dados da conta; para o professor, também o perfil e a agenda | Logado |
-| `/minhas-aulas` | Próximas aulas, pedidos pendentes e histórico | Logado |
+| `/minhas-aulas` | Próximas aulas, pedidos pendentes e histórico com filtros; remarcar e cancelar | Logado |
 | `/notificacoes` | Notificações | Logado |
 
 ### Rotas da API
@@ -355,15 +357,17 @@ Relativas a `http://localhost:3333/api/v1`. As rotas marcadas como "Aluno", "Pro
 | `GET` e `PUT /professores/me/disponibilidade` | Grade semanal | Professor |
 | `GET` e `POST /professores/me/bloqueios`, `DELETE /professores/me/bloqueios/:id` | Bloqueios pontuais | Professor |
 | `POST /aulas` | Solicitar aula, avulsa ou semanal | Aluno |
-| `GET /aulas` e `GET /aulas/:id` | Aulas do usuário e detalhes de uma aula | Aluno ou professor |
+| `GET /aulas` e `GET /aulas/:id` | Aulas do usuário (filtros por status, período e ordem) e detalhes de uma aula | Aluno ou professor |
 | `PATCH /aulas/:id/aceitar` e `/aulas/:id/recusar` | Aceitar ou recusar um pedido | Professor |
-| `GET /notificacoes` e `PATCH /notificacoes` | Listar notificações e marcar como lidas | Aluno ou professor |
+| `PATCH /aulas/:id/cancelar` | Cancelar uma aula, com motivo | Aluno ou professor |
+| `POST /aulas/:id/remarcacoes` e `PATCH /aulas/:id/remarcacoes/:rid` | Propor um novo horário e responder à proposta | Aluno ou professor |
+| `GET /notificacoes` e `PATCH /notificacoes` | Listar notificações (com os lembretes das próximas 24 h) e marcar como lidas | Aluno ou professor |
 
 ---
 
 ## Padrões de código
 
-Definidos no [Documento de Arquitetura](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-arquitetura/v1-1/):
+Definidos no [Documento de Arquitetura](https://fga0138-mds-ajax.github.io/2026.2-T02-Hopper/documento-de-arquitetura/v1-2/):
 
 - TypeScript em modo estrito no back-end e no front-end, com ESLint e Prettier (`npm run lint` e `npm run format:check` em cada pasta).
 - Toda requisição é validada com Zod antes de chegar às regras de negócio.
