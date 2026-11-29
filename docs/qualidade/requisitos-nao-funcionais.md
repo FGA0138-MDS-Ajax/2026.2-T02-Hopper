@@ -1,7 +1,7 @@
 # Requisitos Não Funcionais
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (14/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -40,8 +40,8 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 | Caso | Descrição | Req. | Nível | Esperado | Status | Ciclos | Defeito |
 |---|---|---|---|---|---|---|---|
-| CT12 | Uso em tela pequena | RNF02 | Sistema | Fluxos principais utilizáveis em 360 px, sem rolagem horizontal | ✅ Aprovado | 1 | — |
-| CT12.1 | Abrir as telas públicas e as do aluno em 360 px | RNF02 | Sistema | Nenhuma tela com rolagem horizontal | ✅ Aprovado | 1 | — |
+| CT12 | Uso em tela pequena | RNF02 | Sistema | Fluxos principais utilizáveis em 360 px, sem rolagem horizontal | ✅ Aprovado | 3 | [DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores) |
+| CT12.1 | Abrir as telas públicas e as do aluno em 360 px | RNF02 | Sistema | Nenhuma tela com rolagem horizontal | ✅ Aprovado | 3 | [DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores) |
 | CT14 | Privacidade dos dados | RNF06 | Integração | Cadastro sem consentimento recusado; perfil público sem contato; contato liberado só após a confirmação | ✅ Aprovado | 1 | — |
 | CT14.2 | Cadastrar sem consentimento e depois com consentimento | RNF06 | Integração | Sem consentimento, cadastro recusado; com consentimento, conta criada com a data do aceite | ✅ Aprovado | 1 | — |
 | CT14.3 | Consultar o perfil público e o contato da aula antes e depois da confirmação, e como terceiro | RNF06 | Integração | Perfil público sem e-mail e telefone; contato só para o participante, após a confirmação | ✅ Aprovado | 1 | — |
@@ -53,7 +53,7 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 | Caso | Teste automatizado |
 |---|---|
-| CT12 e CT12.1 | Playwright `rnf02-responsividade.spec.ts`: "CT12 — telas principais em 360 px, sem rolagem horizontal". Percorre, como visitante, `/`, `/professores`, o perfil de um professor, `/entrar` e `/cadastro`, e, como aluno, `/minhas-aulas`, `/notificacoes`, `/meu-perfil` e a solicitação de aula; mede a rolagem horizontal e salva uma captura de cada tela. Os demais testes do Playwright rodam em tamanho de computador |
+| CT12 e CT12.1 | Playwright `rnf02-responsividade.spec.ts`: "CT12 — telas principais em 360 px, sem rolagem horizontal". Percorre, como visitante, `/`, `/professores`, o perfil de um professor, `/entrar` e `/cadastro`, e, como aluno, `/minhas-aulas`, `/notificacoes`, `/meu-perfil` e a solicitação de aula; espera as respostas da API, mede a rolagem horizontal e salva uma captura de cada tela. Os demais testes do Playwright rodam em tamanho de computador |
 | CT14 e CT14.2 | Integração `auth.test.ts`: "exige consentimento LGPD" (422 sem consentimento) e "cria aluno e nunca devolve o hash da senha (CT13)" (com consentimento; a data do aceite é obrigatória no banco) |
 | CT14 e CT14.3 | Integração `usuarios.test.ts`: "devolve perfil e horários livres das próximas semanas sem dados de contato" e "lista somente professores com perfil completo e sem expor e-mail ou telefone"; `aulas.test.ts`: "revela o contato do outro usuário somente depois da confirmação (RNF06)" e "nega a quem não participa" |
 | CT14.4 | Integração: "cria aluno e nunca devolve o hash da senha (CT13)"; unitário: "devolve token válido e usuário sem o hash da senha" |
@@ -63,6 +63,51 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
+
+### Execução 3 — 29/11/2026
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Reteste do DEF-C03-01 na execução completa da Sprint 5 (`npm run testes`, às 02h38) |
+| Casos executados | CT12, CT12.1, CT14, CT14.2 a CT14.4 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| CT12 e CT12.1 | As nove telas abriram em 360 px sem rolagem horizontal, agora medidas depois de as listas carregarem; a busca de professores, com duas páginas, mostrou a paginação dentro da tela | ✅ |
+| CT14 e CT14.2 | Sem consentimento, 422; com consentimento, conta criada | ✅ |
+| CT14.3 | Perfil público e busca sem e-mail e telefone; contato liberado só após a confirmação; terceiro recebeu 403 | ✅ |
+| CT14.4 | Nenhuma resposta com senha ou hash | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end — testes de integração:
+  98 de 98 aprovados
+Sistema (Playwright):
+  ok 14 › CT12 — telas principais em 360 px, sem rolagem horizontal (8.1s)
+  14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html), com a captura de cada tela em 360 px.
+
+**Resultado:** 6 casos executados, 6 aprovados; DEF-C03-01 corrigido.
+
+### Execução 2 — 29/11/2026
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `332a18e`: a `developer` (`7e08b34`) com os PRs #45 a #50 juntos |
+| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 02h19) |
+| Casos executados | CT12, CT12.1 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| CT12 e CT12.1 | Em `/professores`, a página passou 12 px da tela de 360 px; as demais telas não tiveram rolagem horizontal | ❌ |
+
+**Resultado:** CT12 e CT12.1 falharam; defeito registrado como DEF-C03-01.
 
 ### Execução 1 — 14/11/2026
 
@@ -100,9 +145,30 @@ Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/inde
 
 | ID | Caso | Descrição | Severidade | Issue | Situação |
 |---|---|---|---|---|---|
-| — | — | Nenhum defeito encontrado | — | — | — |
+| [DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores) | CT12, CT12.1 | A paginação da busca de professores passa 12 px da tela de 360 px | Médio | PR #51 | Corrigido |
 
 **Situações:** Aberto · Em correção · Em reteste · Corrigido
+
+### DEF-C03-01 — Paginação passa da tela de 360 px na busca de professores
+
+| Campo | Valor |
+|---|---|
+| Caso | CT12, CT12.1 (observado no C03, na busca de professores) |
+| Encontrado em | Execução 2 (29/11/2026) |
+| Esperado | Nenhuma rolagem horizontal em 360 px |
+| Observado | Em `/professores`, a página passou 12 px da tela; o botão "Próxima" da paginação terminava em 372 px |
+| Severidade | Médio |
+| Issue | — (registrado e corrigido no PR #51) |
+
+**Correção**
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / PR | `fix/paginacao-360px` · PR #51 → `developer` |
+| Causa | Os botões "Anterior" e "Próxima", com ícone e texto, mais o texto "Página X de Y", não cabiam em 360 px. A paginação só aparece com mais de uma página, o que aconteceu quando os testes de sistema da Sprint 5 criaram mais professores. O CT12 media a largura logo que a página abria, antes de a lista carregar, e por isso também deixava o defeito passar |
+| Alteração | Em telas estreitas, os botões mostram só a seta, com o texto mantido para leitores de tela (o nome acessível não muda); a partir do breakpoint `sm`, nada muda. O CT12 passou a esperar as respostas da API antes de medir |
+| Reteste | Execução 3 (29/11/2026) — aprovado |
 
 ## 6. Cobertura
 
@@ -112,7 +178,7 @@ Os requisitos não funcionais são verificados pelos casos acima, e não por mé
 
 **Situação:** ✅ Aprovado
 
-RNF02 e RNF06 estão comprovados por testes automatizados de sistema e de integração, sem defeitos. As telas da Sprint 5 (remarcação, cancelamento e lembretes) entram no CT12 quando forem criadas.
+RNF02 e RNF06 estão comprovados por testes automatizados de sistema e de integração. O único defeito encontrado, a paginação larga demais em 360 px ([DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores)), foi corrigido e retestado. A correção está no PR #51, ainda em revisão; depois do merge na `developer`, a próxima execução completa confirma o resultado na branch integrada.
 
 ## 8. Contribuições
 

@@ -1,25 +1,37 @@
 # Visão Geral da Qualidade
 
-Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **14/11/2026**, com base na **última execução** dos testes automatizados das Sprints 3 e 4, feita nesse dia às 13h47.
+Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados, a da Sprint 5, feita nesse dia às 02h38.
 
-!!! success "Relatório de testes: última execução (14/11/2026)"
-    409 de 409 testes automatizados aprovados: 133 unitários do back-end, 73 de integração, 194 do front-end e 9 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright.
+!!! success "Relatório de testes: última execução (29/11/2026)"
+    510 de 510 testes automatizados aprovados: 176 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright, e guarda também a execução de 14/11/2026.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
+!!! note "Código testado"
+    A execução de 29/11/2026 rodou na branch local `integracao/sprint5-local` (commit `1443cdc`). Essa branch junta a `developer` (`7e08b34`) com os PRs da Sprint 5 ainda em revisão:
+    - #45: remarcação;
+    - #46: `npm run dev`;
+    - #47: testes de integração;
+    - #48: aviso de aula realizada;
+    - #49: aba Próximas;
+    - #50: testes de sistema;
+    - #51: paginação em 360 px;
+    - #52: limite de tempo de um teste.
+
+    Depois do merge desses PRs, a próxima execução completa confirma o resultado na `developer`.
+
 ## Situação geral
 
-| Indicador | Valor em 14/11/2026 |
+| Indicador | Valor em 29/11/2026 |
 |---|---|
-| Testes automatizados aprovados | 409 de 409: 133 unitários do back-end, 73 de integração, 194 do front-end e 9 de sistema |
-| Casos do roteiro e complementares | 73 casos: 59 aprovados, 1 pendente e 13 bloqueados |
-| Caso pendente | CT10 (status e histórico pela interface), que depende da Sprint 5 |
-| Casos bloqueados | C05 (RF15 e RF16) e lembretes do C06 (RF19), previstos para a Sprint 5 |
-| Defeitos encontrados no desenvolvimento | 2, ambos corrigidos e retestados na última execução ([DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500)) |
-| M4 – Conflitos de agendamento | 0, inclusive com aceites simultâneos |
-| M6 – Cobertura | Back-end (regras de negócio): 98,7% das linhas e 96,5% das ramificações · Front-end: 96,3% das linhas e 90,5% das ramificações |
+| Testes automatizados aprovados | 510 de 510: 176 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema |
+| Casos do roteiro e complementares | 75 casos, todos aprovados |
+| Defeitos encontrados | 3, todos corrigidos e retestados: [DEF-C01-01](c01-cadastro-e-autenticacao.md#def-c01-01-usuario-nao-e-direcionado-ao-destino-certo-apos-o-cadastro) e [DEF-C04-01](c04-confirmacao-ou-recusa.md#def-c04-01-aceites-simultaneos-do-mesmo-horario-respondem-com-erro-500), das Sprints 3 e 4, e [DEF-C03-01](requisitos-nao-funcionais.md#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores), da Sprint 5 (paginação larga demais em 360 px, corrigida no PR #51) |
+| M4 – Conflitos de agendamento | 0, inclusive com aceites e remarcações simultâneos |
+| M6 – Cobertura | Back-end (regras de negócio): 99,0% das linhas e 97,3% das ramificações · Front-end: 96,4% das linhas e 91,0% das ramificações |
+| Instabilidade de teste | O teste de componente "não salva mais de 50 faixas de horário" estourou o limite de 5 s em 2 de 4 execuções completas de 29/11/2026, sem defeito na tela; o PR #52 dá 15 s a esse teste |
 
-**Evidências:** o [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) da última execução, de 14/11/2026 reúne o log, o relatório HTML e a cobertura de cada tipo de teste, além do relatório do Playwright com capturas de tela.
+**Evidências:** o [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) da última execução, de 29/11/2026, reúne o log, o relatório HTML e a cobertura de cada tipo de teste, além do relatório do Playwright com capturas de tela.
 
 ## Estratégia de testes
 
@@ -29,7 +41,7 @@ O planejamento segue o [Documento de Visão](../documento-de-visao/v1-2.md), se�
 |---|---|---|---|
 | Unitário funcional | Regras de negócio (conflitos, transições de status) e componentes da interface | Vitest; React Testing Library no front-end | Desenvolvedores |
 | Integração funcional | API com banco de dados de teste separado | Vitest e Supertest | Desenvolvedores back-end |
-| Sistema funcional (ponta a ponta) | Fluxos de C01 a C04 pela interface, como aluno e professor | Playwright | Analista de Qualidade |
+| Sistema funcional (ponta a ponta) | Fluxos de C01 a C06 pela interface, como aluno e professor | Playwright | Analista de Qualidade |
 | Sistema não funcional: responsividade (RNF02) | Telas em 360 px, sem rolagem horizontal (CT12) | Playwright | Analista de Qualidade |
 | Integração não funcional: segurança (RNF03) e privacidade (RNF06) | Hash de senha, acesso por JWT, consentimento e contato liberado só após a confirmação (CT13, CT14) | Vitest e Supertest | Desenvolvedores back-end e Analista de Qualidade |
 | Validação pelo P.O. | Critérios de aceite de cada história | Demonstração na revisão da sprint | P.O. |
@@ -85,10 +97,10 @@ As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2)
 | [CT05](c04-confirmacao-ou-recusa.md) | Impedir conflito de horário | C04 | ✅ Aprovado | 2 |
 | [CT06](c04-confirmacao-ou-recusa.md) | Aceitar solicitação | C04 | ✅ Aprovado | 1 |
 | [CT07](c04-confirmacao-ou-recusa.md) | Recusar solicitação | C04 | ✅ Aprovado | 1 |
-| [CT08](c05-remarcacao-e-cancelamento.md) | Remarcar aula | C05 | ⛔ Bloqueado (Sprint 5) | 0 |
-| [CT09](c05-remarcacao-e-cancelamento.md) | Cancelar aula | C05 | ⛔ Bloqueado (Sprint 5) | 0 |
-| [CT10](c06-acompanhamento.md) | Status e histórico | C06 | ⚪ Pendente (Sprint 5) | 0 |
-| [CT12](requisitos-nao-funcionais.md) | Responsividade | RNF02 | ✅ Aprovado | 1 |
+| [CT08](c05-remarcacao-e-cancelamento.md) | Remarcar aula | C05 | ✅ Aprovado | 1 |
+| [CT09](c05-remarcacao-e-cancelamento.md) | Cancelar aula | C05 | ✅ Aprovado | 1 |
+| [CT10](c06-acompanhamento.md) | Status e histórico | C06 | ✅ Aprovado | 1 |
+| [CT12](requisitos-nao-funcionais.md) | Responsividade | RNF02 | ✅ Aprovado | 3 |
 | [CT13](c01-cadastro-e-autenticacao.md) | Armazenamento de senha | RNF03 | ✅ Aprovado | 1 |
 | [CT14](requisitos-nao-funcionais.md) | Privacidade dos dados | RNF06 | ✅ Aprovado | 1 |
 
@@ -102,18 +114,15 @@ A numeração não é contínua porque o CT11 (usabilidade) saiu do roteiro, e o
 | [C02 — Perfil e disponibilidade](c02-perfil-e-disponibilidade.md) | RF04, RF05, RF06 | 10 | 10 | 0 | 0 | ✅ Aprovado |
 | [C03 — Busca e solicitação](c03-busca-e-solicitacao.md) | RF07, RF08, RF09, RF10 | 13 | 13 | 0 | 0 | ✅ Aprovado |
 | [C04 — Confirmação ou recusa](c04-confirmacao-ou-recusa.md) | RF11, RF12, RF13 | 15 | 15 | 0 | 0 | ✅ Aprovado |
-| [C05 — Remarcação e cancelamento](c05-remarcacao-e-cancelamento.md) | RF15, RF16 | 11 | 0 | 0 | 11 | ⛔ Bloqueado (Sprint 5) |
-| [C06 — Acompanhamento](c06-acompanhamento.md) | RF17, RF18, RF19 | 7 | 4 | 1 | 2 | ⚪ Pendente (Sprint 5) |
+| [C05 — Remarcação e cancelamento](c05-remarcacao-e-cancelamento.md) | RF15, RF16 | 11 | 11 | 0 | 0 | ✅ Aprovado |
+| [C06 — Acompanhamento](c06-acompanhamento.md) | RF17, RF18, RF19 | 9 | 9 | 0 | 0 | ✅ Aprovado |
 | [Requisitos não funcionais](requisitos-nao-funcionais.md) | RNF02, RNF06 | 6 | 6 | 0 | 0 | ✅ Aprovado |
 
 **Fora do escopo do semestre:** administração da plataforma (C07, RF22), anotações (RF20) e avaliação de aulas (RF21), conforme o Quadro 9 do Documento de Visão. O RF14 (notificações por e-mail) já havia sido retirado.
 
 ## Bloqueios de implementação
 
-| Página | Casos bloqueados | Motivo |
-|---|---|---|
-| [C05](c05-remarcacao-e-cancelamento.md) | CT08, CT08.1 a CT08.5; CT09, CT09.1 a CT09.4 | Remarcação (RF15) e cancelamento (RF16) ainda não implementados; previstos para a Sprint 5 |
-| [C06](c06-acompanhamento.md) | CT10.5, CT10.6 | Lembretes (RF19) ainda não implementados; previstos para a Sprint 5 |
+Nenhum caso bloqueado em 29/11/2026: a remarcação (RF15), o cancelamento (RF16) e os lembretes (RF19) foram implementados e testados na Sprint 5.
 
 ## Convenções de registro
 

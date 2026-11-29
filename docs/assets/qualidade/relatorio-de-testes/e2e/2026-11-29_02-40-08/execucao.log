@@ -1,0 +1,42 @@
+AulaCerta — registro de execução de testes
+------------------------------------------------------------------------------
+Tipo:      Sistema — Playwright (ponta a ponta)
+Início:    29/11/2026 02:40:08 (horário de Brasília)
+Branch:    integracao/sprint5-local | commit 1443cdc
+Node:      v22.22.3
+Pasta:     e2e/
+Comando:   playwright test
+------------------------------------------------------------------------------
+[Site] 
+[Site] ⚠️  /api aponta para a API COMPARTILHADA de homologação (https://aulacerta-api.onrender.com).
+[Site]    O que você criar aqui fica visível para toda a equipe. Para usar a API local,
+[Site]    crie backend/.env (veja backend/.env.example) e rode npm run dev na raiz.
+[Site] 
+
+Running 14 tests using 1 worker
+
+  ok  1 [chromium] › testes\c01-cadastro-e-autenticacao.spec.ts:7:3 › C01 — Cadastro e autenticação › CT01 — aluno se cadastra e vai para a busca de professores (2.5s)
+  ok  2 [chromium] › testes\c01-cadastro-e-autenticacao.spec.ts:24:3 › C01 — Cadastro e autenticação › CT01 — professor se cadastra e vai completar o perfil (1.8s)
+  ok  3 [chromium] › testes\c01-cadastro-e-autenticacao.spec.ts:39:3 › C01 — Cadastro e autenticação › CT02 — login com senha errada é recusado sem dizer qual dado está errado (1.2s)
+  ok  4 [chromium] › testes\c01-cadastro-e-autenticacao.spec.ts:51:3 › C01 — Cadastro e autenticação › CT02.2 — usuário entra, sai e perde o acesso às telas protegidas (1.6s)
+  ok  5 [chromium] › testes\c02-perfil-e-disponibilidade.spec.ts:7:3 › C02 — Perfil e disponibilidade › CT03 — professor publica a grade semanal e os horários aparecem no perfil público (1.8s)
+[API] (node:9404) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+[API] (Use `node --trace-deprecation ...` to show where the warning was created)
+  ok  6 [chromium] › testes\c03-busca-e-solicitacao.spec.ts:7:3 › C03 — Busca e solicitação › CT04 — aluno solicita aula em horário livre e o professor é avisado (2.6s)
+  ok  7 [chromium] › testes\c04-confirmacao-ou-recusa.spec.ts:20:3 › C04 — Confirmação ou recusa › CT06 — professor aceita: aula confirmada, horário bloqueado e aluno avisado (2.3s)
+  ok  8 [chromium] › testes\c04-confirmacao-ou-recusa.spec.ts:46:3 › C04 — Confirmação ou recusa › CT07 — professor recusa: aula recusada, horário continua livre e aluno avisado (2.4s)
+  ok  9 [chromium] › testes\c05-remarcacao-e-cancelamento.spec.ts:35:3 › C05 — Remarcação e cancelamento › CT08 — aluno propõe novo horário e o professor aceita: aula remarcada, horário antigo liberado (3.0s)
+  ok 10 [chromium] › testes\c05-remarcacao-e-cancelamento.spec.ts:76:3 › C05 — Remarcação e cancelamento › CT08.2 — professor propõe e o aluno recusa: aula e agenda continuam como estavam (2.2s)
+  ok 11 [chromium] › testes\c05-remarcacao-e-cancelamento.spec.ts:105:3 › C05 — Remarcação e cancelamento › CT09 — aluno cancela aula confirmada com motivo: horário liberado e professor avisado (2.0s)
+  ok 12 [chromium] › testes\c06-acompanhamento.spec.ts:21:3 › C06 — Acompanhamento › CT10 — o aluno acompanha status e histórico, com filtro por status (1.7s)
+  ok 13 [chromium] › testes\c06-acompanhamento.spec.ts:55:3 › C06 — Acompanhamento › RF19 — lembrete da aula das próximas 24 h para o aluno e para o professor (1.8s)
+  ok 14 [chromium] › testes\rnf02-responsividade.spec.ts:17:1 › CT12 — telas principais em 360 px, sem rolagem horizontal (8.1s)
+
+  14 passed (44.3s)
+
+------------------------------------------------------------------------------
+Resultado: APROVADO (código de saída 0)
+Testes:    14 aprovados (de 14)
+Duração:   45,3 s
+Relatórios: html/index.html
+------------------------------------------------------------------------------

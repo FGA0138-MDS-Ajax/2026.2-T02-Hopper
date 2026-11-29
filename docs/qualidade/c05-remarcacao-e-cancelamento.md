@@ -1,7 +1,7 @@
 # C05 — Remarcação e cancelamento de aula
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (14/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -24,19 +24,24 @@
 | Sprint | 5 |
 | Responsáveis (QA) | Pedro Rodrigues / Yasmim Ayres |
 
-**RF15 e RF16 — Funcionalidade ainda não implementada (Sprint 5, de 16 a 26/11/2026).** Na `developer` (commit `a6b0102`), o módulo aulas expõe solicitar, listar, detalhar, aceitar e recusar; as rotas de remarcação e cancelamento estão previstas no Quadro 2 do Documento de Arquitetura. Os tipos, a tabela `Remarcacao`, o campo `motivoCancelamento` e a tabela de transições de status são estruturas de suporte, não evidência de um fluxo implementado. Todos os casos desta página permanecem ⛔ Bloqueado, com 0 ciclos, até existir implementação executável.
+Rotas sob `/api/v1` (Quadro 2 do Documento de Arquitetura):
+- `POST /aulas/:id/remarcacoes`: propõe um novo horário;
+- `PATCH /aulas/:id/remarcacoes/:rid`: aceita ou recusa a proposta;
+- `PATCH /aulas/:id/cancelar`: cancela a aula com motivo.
+
+A remarcação está no PR #45 e o cancelamento no PR #43 (já na `developer`). Os testes de integração do cancelamento estão no PR #47, e os de sistema da Sprint 5, no PR #50.
 
 Fontes: [Documento de Visão](../documento-de-visao/v1-2.md), Quadros 3, 14, 15, 19, 21 e 22; [Documento de Arquitetura](../documento-de-arquitetura/v1-2.md).
 
 ## 2. Critérios de aceitação testáveis
 
-- [ ] **RF15** — Aluno ou professor propõe novo horário; somente a outra parte aceita a proposta, e o horário original permanece até a decisão — CT08, CT08.1
-- [ ] **RF15** — Aceite libera o horário antigo, ocupa o novo e registra o status remarcada; recusa conserva o agendamento original — CT08, CT08.2
-- [ ] **RF15** — Horário sobreposto, no passado ou com intervalo inválido é recusado sem duplicar reservas (M4 = 0) — CT08.3, CT08.5
-- [ ] **RF15** — Terceiros não propõem nem respondem remarcações da aula — CT08.4
-- [ ] **RF16** — Participante autorizado cancela com motivo registrado e o horário é liberado — CT09
-- [ ] **RF16** — Cancelamento sem motivo ou por terceiro é recusado sem alterar a aula — CT09.1, CT09.2
-- [ ] **RF16** — Estados não permitidos e cancelamento repetido não geram nova transição nem efeitos duplicados; aluno pode cancelar sua solicitação pendente — CT09.3, CT09.4
+- [x] **RF15** — Aluno ou professor propõe novo horário; somente a outra parte aceita a proposta, e o horário original permanece até a decisão — CT08, CT08.1
+- [x] **RF15** — Aceite libera o horário antigo, ocupa o novo e registra o status remarcada; recusa conserva o agendamento original — CT08, CT08.2
+- [x] **RF15** — Horário sobreposto, no passado ou com intervalo inválido é recusado sem duplicar reservas (M4 = 0) — CT08.3, CT08.5
+- [x] **RF15** — Terceiros não propõem nem respondem remarcações da aula — CT08.4
+- [x] **RF16** — Participante autorizado cancela com motivo registrado e o horário é liberado — CT09
+- [x] **RF16** — Cancelamento sem motivo ou por terceiro é recusado sem alterar a aula — CT09.1, CT09.2
+- [x] **RF16** — Estados não permitidos e cancelamento repetido não geram nova transição nem efeitos duplicados; aluno pode cancelar sua solicitação pendente — CT09.3, CT09.4
 
 ## 3. Casos de teste
 
@@ -45,31 +50,85 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 | Caso | Descrição | Req. | Nível | Esperado | Status | Ciclos | Defeito |
 |---|---|---|---|---|---|---|---|
-| CT08 | Verificar a remarcação com aceite da outra parte (RF15)<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Sistema | Novo horário bloqueado, antigo liberado e status "remarcada" | ⛔ Bloqueado | 0 | — |
-| CT09 | Verificar o cancelamento com motivo (RF16)<br>**Observação:** Funcionalidade ainda não implementada | RF16 | Sistema | Status "cancelada", motivo registrado e horário liberado | ⛔ Bloqueado | 0 | — |
-| CT08.1 | Propor remarcação como aluno e como professor, testando a decisão da outra parte<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Sistema | Proposta aguarda a outra parte; proponente não aprova a própria proposta e horário original fica preservado até o aceite | ⛔ Bloqueado | 0 | — |
-| CT08.2 | Recusar proposta de remarcação e consultar a aula e a agenda<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Sistema | Recusa preserva o horário e o status de agendamento anteriores, sem ocupar o horário proposto | ⛔ Bloqueado | 0 | — |
-| CT08.3 | Aceitar remarcação para horário ocupado, inclusive sob concorrência<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Integração | Remarcação conflitante recusada; agenda original preservada e nenhuma reserva sobreposta aceita (M4 = 0) | ⛔ Bloqueado | 0 | — |
-| CT08.4 | Propor ou responder remarcação de aula de outros usuários<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Integração | Acesso negado e proposta/agendamento preservados | ⛔ Bloqueado | 0 | — |
-| CT08.5 | Propor horário no passado ou início igual/posterior ao fim<br>**Observação:** Funcionalidade ainda não implementada | RF15 | Integração | Proposta inválida recusada sem alterar a aula | ⛔ Bloqueado | 0 | — |
-| CT09.1 | Cancelar sem motivo ou com motivo vazio<br>**Observação:** Funcionalidade ainda não implementada | RF16 | Integração | Cancelamento recusado até informar motivo válido; horário original preservado | ⛔ Bloqueado | 0 | — |
-| CT09.2 | Cancelar aula como usuário que não participa dela<br>**Observação:** Funcionalidade ainda não implementada | RF16 | Integração | Acesso negado e horário não liberado | ⛔ Bloqueado | 0 | — |
-| CT09.3 | Repetir cancelamento ou cancelar em estado não permitido<br>**Observação:** Funcionalidade ainda não implementada | RF16 | Integração | Operação inválida recusada sem histórico, liberação ou notificações duplicados | ⛔ Bloqueado | 0 | — |
-| CT09.4 | Aluno cancela sua própria solicitação ainda pendente, informando motivo<br>**Observação:** Funcionalidade ainda não implementada | RF16 | Sistema | Solicitação marcada CANCELADA com motivo registrado e sem ocupação do horário | ⛔ Bloqueado | 0 | — |
+| CT08 | Verificar a remarcação com aceite da outra parte (RF15) | RF15 | Integração e sistema | Novo horário bloqueado, antigo liberado e status "remarcada" | ✅ Aprovado | 1 | — |
+| CT09 | Verificar o cancelamento com motivo (RF16) | RF16 | Integração e sistema | Status "cancelada", motivo registrado e horário liberado | ✅ Aprovado | 1 | — |
+| CT08.1 | Propor remarcação como aluno e como professor, testando a decisão da outra parte | RF15 | Integração e sistema | Proposta aguarda a outra parte; proponente não aprova a própria proposta e horário original fica preservado até o aceite | ✅ Aprovado | 1 | — |
+| CT08.2 | Recusar proposta de remarcação e consultar a aula e a agenda | RF15 | Integração e sistema | Recusa preserva o horário e o status de agendamento anteriores, sem ocupar o horário proposto | ✅ Aprovado | 1 | — |
+| CT08.3 | Aceitar remarcação para horário ocupado, inclusive sob concorrência | RF15 | Integração | Remarcação conflitante recusada; agenda original preservada e nenhuma reserva sobreposta aceita (M4 = 0) | ✅ Aprovado | 1 | — |
+| CT08.4 | Propor ou responder remarcação de aula de outros usuários | RF15 | Integração | Acesso negado e proposta/agendamento preservados | ✅ Aprovado | 1 | — |
+| CT08.5 | Propor horário no passado ou início igual/posterior ao fim | RF15 | Integração | Proposta inválida recusada sem alterar a aula | ✅ Aprovado | 1 | — |
+| CT09.1 | Cancelar sem motivo ou com motivo vazio | RF16 | Integração | Cancelamento recusado até informar motivo válido; horário original preservado | ✅ Aprovado | 1 | — |
+| CT09.2 | Cancelar aula como usuário que não participa dela | RF16 | Integração | Acesso negado e horário não liberado | ✅ Aprovado | 1 | — |
+| CT09.3 | Repetir cancelamento ou cancelar em estado não permitido | RF16 | Unitário e integração | Operação inválida recusada sem histórico, liberação ou notificações duplicados | ✅ Aprovado | 1 | — |
+| CT09.4 | Aluno cancela sua própria solicitação ainda pendente, informando motivo | RF16 | Integração | Solicitação marcada CANCELADA com motivo registrado e sem ocupação do horário | ✅ Aprovado | 1 | — |
 
 **Legenda:** ⚪ Pendente · ✅ Aprovado · ❌ Falhou · 🔁 Em reteste · ⛔ Bloqueado
+
+**Testes que comprovam cada caso**
+
+| Caso | Teste automatizado |
+|---|---|
+| CT08 | Playwright `c05-remarcacao-e-cancelamento.spec.ts`: "CT08 — aluno propõe novo horário e o professor aceita…" (pela interface: proposta, aceite, status "Remarcada", horário antigo livre, novo ocupado e aviso ao aluno). Integração `aulas.test.ts`: "aluno propõe, professor aceita: novo horário ocupado, antigo liberado e status REMARCADA" |
+| CT08.1 | Integração: "professor propõe e o aluno decide; quem propôs não aprova a própria proposta (CT08.1)"; Playwright: CT08 (o aluno propõe) e CT08.2 (o professor propõe) |
+| CT08.2 | Playwright: "CT08.2 — professor propõe e o aluno recusa…"; integração: "recusa mantém horário e status e não ocupa o horário proposto (CT08.2)" |
+| CT08.3 | Integração: "recusa horário ocupado e aceita só uma de duas remarcações simultâneas (CT08.3)" e "ao aceitar, recusa os pedidos pendentes para o novo horário (RF12)" |
+| CT08.4 | Integração: "terceiros não propõem nem respondem remarcações da aula (CT08.4)" |
+| CT08.5 | Integração: "recusa horário no passado, invertido ou inválido sem alterar a aula (CT08.5)" e "não remarca pedido ainda não confirmado" |
+| CT09 | Playwright: "CT09 — aluno cancela aula confirmada com motivo…"; integração: "aluno cancela aula confirmada: grava o motivo, avisa o professor e libera o horário" e "professor cancela aula confirmada ou remarcada e o aluno é avisado" |
+| CT09.1 | Integração: "exige motivo entre 3 e 300 caracteres e não altera a aula quando ele é inválido" |
+| CT09.2 | Integração: "nega a terceiros, exige login, responde 404 e não cancela duas vezes" |
+| CT09.3 | Integração: "nega a terceiros, exige login, responde 404 e não cancela duas vezes", "não cancela aula recusada" e "aula realizada não pode mais ser cancelada"; unitário `aulas.service.test.ts`: "rejeita cancelar aula em status que não permite com 400" (nada é gravado nem notificado) |
+| CT09.4 | Integração: "o aluno desiste do pedido ainda pendente, mas o professor não cancela pedido"; unitário: "aluno cancela o próprio pedido ainda solicitado" |
 
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
-Nenhuma execução até 14/11/2026: os casos dependem de RF15 e RF16, previstos para a Sprint 5. Na execução completa de 14/11/2026, os demais cenários foram testados ([relatórios](../assets/qualidade/relatorio-de-testes/index.html)).
+### Execução 1 — 29/11/2026
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 02h38) |
+| Casos executados | CT08, CT08.1 a CT08.5, CT09, CT09.1 a CT09.4 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| CT08 | Pela interface, o aluno propôs, o professor aceitou; a aula passou a "Remarcada" no novo horário, o antigo voltou a ficar livre e o aluno recebeu o aviso | ✅ |
+| CT08.1 | A proposta ficou pendente até a outra parte responder; quem propôs recebeu 403 ao tentar aprová-la; uma segunda proposta pendente foi recusada com 409 | ✅ |
+| CT08.2 | Após a recusa, a aula continuou "Confirmada" no horário original, e o horário proposto continuou livre | ✅ |
+| CT08.3 | Horário ocupado recusado com 409; de duas respostas simultâneas para o mesmo novo horário, uma respondeu 200 e a outra 409, e a perdedora ficou no horário original (M4 = 0) | ✅ |
+| CT08.4 | Outro aluno e outro professor receberam 403; sem login, 401; aula preservada | ✅ |
+| CT08.5 | Horário no passado e horário igual ao atual recusados com 400; início depois do fim, menos de 30 minutos e corpo vazio recusados com 422; nenhuma proposta gravada | ✅ |
+| CT09 | Pela interface, o aluno cancelou com motivo; o horário voltou a ficar livre, o professor recebeu o aviso com o motivo e a aula apareceu como "Cancelada" no Histórico | ✅ |
+| CT09.1 | Motivo ausente, vazio, com menos de 3 ou com mais de 300 caracteres recusado com 422; aula continuou confirmada | ✅ |
+| CT09.2 | Terceiros receberam 403; sem login, 401; aula inexistente, 404 | ✅ |
+| CT09.3 | Cancelamento repetido, de aula recusada ou de aula realizada recusado com 400 (`TRANSICAO_INVALIDA`), sem nova gravação | ✅ |
+| CT09.4 | O aluno cancelou o próprio pedido pendente; o professor recebeu 403 ao tentar | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end — testes de integração:
+  ✓ tests/integration/aulas.test.ts (48 tests)
+  98 de 98 aprovados
+Sistema (Playwright):
+  ok  9 › CT08 — aluno propõe novo horário e o professor aceita: aula remarcada, horário antigo liberado
+  ok 10 › CT08.2 — professor propõe e o aluno recusa: aula e agenda continuam como estavam
+  ok 11 › CT09 — aluno cancela aula confirmada com motivo: horário liberado e professor avisado
+  14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html), com as capturas de cada passo.
+
+**Resultado:** 11 casos executados, 11 aprovados; M4 = 0.
 
 ## 5. Defeitos e correções
 
 | ID | Caso | Descrição | Severidade | Issue | Situação |
 |---|---|---|---|---|---|
-| — | — | Nenhum defeito registrado até o momento | — | — | — |
+| — | — | Nenhum defeito encontrado | — | — | — |
 
 **Situações:** Aberto · Em correção · Em reteste · Corrigido
 
@@ -100,13 +159,20 @@ Nenhuma execução até 14/11/2026: os casos dependem de RF15 e RF16, previstos 
 
 ## 6. Cobertura
 
-Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, funções e linhas, medidos pelo Vitest. A cobertura deste cenário será medida quando RF15 e RF16 forem implementados.
+Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, funções e linhas, medidos pelo Vitest.
+
+| Arquivo | Linhas | Ramificações | Observação |
+|---|---|---|---|
+| `backend/src/modules/aulas/aulas.service.ts` | 100% | 98,1% | Proposta, resposta e cancelamento |
+| `frontend/src/components/acoes-da-aula.tsx` | 93,3% | 90,6% | Proposta pendente, aceite e recusa na tela |
+| `frontend/src/components/formulario-remarcar.tsx` | 93,9% | 82,6% | Formulário de novo horário |
+| `frontend/src/components/formulario-cancelar.tsx` | 100% | 92,9% | Formulário de cancelamento com motivo |
 
 ## 7. Parecer final
 
-**Situação:** ⛔ Bloqueado
+**Situação:** ✅ Aprovado
 
-Os requisitos RF15 e RF16 ainda não foram implementados. Os casos serão executados na Sprint 5, quando a funcionalidade existir.
+RF15 e RF16 estão comprovados por testes de integração e de sistema, sem defeitos, com M4 = 0 inclusive com respostas simultâneas. A execução usou os PRs ainda em revisão (#45 a #52); depois do merge na `developer`, a próxima execução completa confirma o resultado na branch integrada.
 
 ## 8. Contribuições
 

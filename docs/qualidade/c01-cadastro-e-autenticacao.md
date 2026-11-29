@@ -1,7 +1,7 @@
 # C01 — Cadastro e Autenticação de Usuários
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (14/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -74,6 +74,31 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
+
+### Execução 2 — 29/11/2026
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 02h38), para confirmar que as mudanças da sprint não quebraram este cenário |
+| Casos executados | CT01, CT01.1, CT01.2, CT02, CT02.1, CT02.2, CT03.1 a CT03.4, CT13 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos da seção 3 | Cadastro, login, saída, recuperação de senha e armazenamento da senha seguiram corretos; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 176 unitários e 98 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): ok 1 a 4 › CT01 (aluno e professor), CT02 e CT02.2; 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html).
+
+**Resultado:** 11 casos executados, 11 aprovados, sem regressão.
 
 ### Execução 1 — 14/11/2026
 

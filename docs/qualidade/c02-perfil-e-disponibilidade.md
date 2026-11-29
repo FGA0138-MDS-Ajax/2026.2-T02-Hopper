@@ -1,7 +1,7 @@
 # C02 — Perfil e disponibilidade do professor
 
 !!! abstract "Relatório de testes"
-    Resultado da última execução dos testes automatizados (14/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
+    Resultado da última execução dos testes automatizados (29/11/2026): log, resultado de cada teste, cobertura do código e capturas de tela do Playwright.
 
     [Acessar o relatório de testes](../assets/qualidade/relatorio-de-testes/index.html){ .md-button .md-button--primary }
 
@@ -76,6 +76,33 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 ## 4. Execuções
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
+
+### Execução 2 — 29/11/2026
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | Branch local `integracao/sprint5-local`, commit `1443cdc`: a `developer` (`7e08b34`) com os PRs #45 a #52 juntos, ainda em revisão |
+| Motivo | Execução completa da Sprint 5 (`npm run testes`, às 02h38), para confirmar que as mudanças da sprint não quebraram este cenário |
+| Casos executados | CT03, CT03.5 a CT03.13 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos da seção 3 | Perfil, grade semanal e bloqueios seguiram corretos; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 176 unitários e 98 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): ok 5 › CT03 — professor publica a grade semanal e os horários aparecem no perfil público; 14 de 14 aprovados
+```
+
+**Observação:** em duas execuções completas anteriores do mesmo dia (02h23 e 02h32), o teste de componente "não salva mais de 50 faixas de horário" (`meu-perfil.test.tsx`) estourou o limite de 5 s do Vitest. O comportamento verificado estava correto; o teste monta 51 faixas com a cobertura ligada e ficava perto do limite. O PR #52 dá 15 s a esse teste, e nesta execução ele levou 3,4 s.
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_02-40-08/html/index.html).
+
+**Resultado:** 10 casos executados, 10 aprovados, sem regressão.
 
 ### Execução 1 — 14/11/2026
 
