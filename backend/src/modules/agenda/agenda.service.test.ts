@@ -186,6 +186,20 @@ describe('AgendaService', () => {
       expect(await servico.estaLivre('p1', SEGUNDA_9H, SEGUNDA_10H)).toBe(false);
     });
 
+    it('na remarcação, deixa a própria aula fora das aulas que ocupam o horário (RF15)', async () => {
+      const { servico, repositorio, ocupacao } = criarServico();
+      repositorio.listarGrade.mockResolvedValue(gradeSegunda);
+
+      expect(await servico.estaLivre('p1', SEGUNDA_9H, SEGUNDA_10H, 'a1')).toBe(true);
+
+      expect(ocupacao.listarIntervalosOcupados).toHaveBeenCalledWith(
+        'p1',
+        SEGUNDA_9H,
+        SEGUNDA_10H,
+        'a1',
+      );
+    });
+
     it('permite aulas consecutivas (intervalo semiaberto)', async () => {
       const { servico, repositorio, ocupacao } = criarServico();
       repositorio.listarGrade.mockResolvedValue(gradeSegunda);
