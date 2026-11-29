@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useCancelarAula } from '../hooks/use-aulas';
 import { mensagemDeErro } from '../services/api';
 import { type Aula } from '../services/aulas';
@@ -21,6 +21,11 @@ export function FormularioCancelar({
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const idMotivo = useId();
+  const refMotivo = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    refMotivo.current?.focus();
+  }, []);
 
   const ehPedido = aula.status === 'SOLICITADA';
 
@@ -56,6 +61,7 @@ export function FormularioCancelar({
         Motivo do cancelamento <span className="text-error">*</span>
       </label>
       <textarea
+        ref={refMotivo}
         id={idMotivo}
         rows={2}
         maxLength={TAMANHO_MAXIMO_MOTIVO}

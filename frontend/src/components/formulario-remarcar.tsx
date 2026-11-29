@@ -8,16 +8,18 @@ import { type Papel } from './cartao-aula';
 export function FormularioRemarcar({
   aula,
   papel,
+  agora,
   onCancelar,
   aoConcluir,
 }: {
   aula: Aula;
   papel: Papel;
+  agora: number;
   onCancelar: () => void;
   aoConcluir: (mensagem: string) => void;
 }) {
   const propor = useProporRemarcacao();
-  const [novaData, setNovaData] = useState(() => chaveDoDia(new Date(Date.now() + 24 * 60 * 60 * 1000)));
+  const [novaData, setNovaData] = useState(() => chaveDoDia(new Date(agora + 24 * 60 * 60 * 1000)));
   const [novoInicioHora, setNovoInicioHora] = useState(() => hora(aula.inicio));
   const [novoFimHora, setNovoFimHora] = useState(() => hora(aula.fim));
   const [erro, setErro] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export function FormularioRemarcar({
   const idFim = useId();
 
   const outroNome = papel === 'ALUNO' ? aula.professor.nome : aula.aluno.nome;
-  const hoje = chaveDoDia(new Date());
+  const hoje = chaveDoDia(new Date(agora));
 
   async function enviarProposta() {
     setErro(null);
@@ -39,7 +41,7 @@ export function FormularioRemarcar({
     const novoInicioIso = instanteEmBrasilia(novaData, novoInicioHora);
     const novoFimIso = instanteEmBrasilia(novaData, novoFimHora);
 
-    if (new Date(novoInicioIso).getTime() <= Date.now()) {
+    if (new Date(novoInicioIso).getTime() <= agora) {
       setErro('O novo horário deve ser no futuro.');
       return;
     }

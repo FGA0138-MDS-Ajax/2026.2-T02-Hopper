@@ -4,15 +4,29 @@ import { RefreshCw } from 'lucide-react';
 import { Abas, PainelDeAba } from '../components/abas';
 import { AvisoSucesso } from '../components/aviso-sucesso';
 import { Cabecalho } from '../components/cabecalho';
+import { LembretesProximasAulas } from '../components/lembretes-proximas-aulas';
 import { Paginacao } from '../components/paginacao';
 import { CartaoAula, type Papel } from '../components/cartao-aula';
 import { Rodape } from '../components/rodape';
 import { useSessao } from '../contexts/sessao';
 import { useAulas } from '../hooks/use-aulas';
 import { useTitulo } from '../hooks/use-titulo';
-import type { FiltrosAulas } from '../services/aulas';
+import { ROTULO_STATUS, type FiltrosAulas, type StatusAula } from '../services/aulas';
 
 const AULAS_POR_PAGINA = 10;
+
+const OPCOES_STATUS_HISTORICO: StatusAula[] = [
+  'SOLICITADA',
+  'CONFIRMADA',
+  'REMARCADA',
+  'REALIZADA',
+  'CANCELADA',
+  'RECUSADA',
+];
+
+function dataParaIsoBrasilia(data: string, fimDoDia = false): string {
+  return `${data}T${fimDoDia ? '23:59:59.999' : '00:00:00.000'}-03:00`;
+}
 
 type IdAba = 'proximas' | 'pendentes' | 'historico';
 
@@ -85,54 +99,191 @@ function ListaDaAba({
   aoConcluirAcao: (mensagem: string) => void;
 }) {
   const [pagina, setPagina] = useState(1);
-  const { data, isPending, isError, isPlaceholderData, refetch } = useAulas({
+  const [statusFiltro, setStatusFiltro] = useState<StatusAula | ''>('');
+  const [dataInicial, setDataInicial] = useState('');
+  const [dataFinal, setDataFinal] = useState('');
+
+  const ehProximas = aba.id === 'proximas';
+  const ehHistorico = aba.id === 'historico';
+  const temFiltroAtivo = ehHistorico && Boolean(statusFiltro || dataInicial || dataFinal);
+  const intervaloInvalido = Boolean(dataInicial && dataFinal && dataInicial > dataFinal);
+
+  const filtrosHistorico: FiltrosAulas = ehHistorico
+    ? {
+        ...(statusFiltro ? { status: statusFiltro } : {}),
+        ...(dataInicial ? { de: dataParaIsoBrasilia(dataInicial) } : {}),
+        ...(dataFinal && !intervaloInvalido ? { ate: dataParaIsoBrasilia(dataFinal, true) } : {}),
+      }
+    : {};
+
+  const consultaPrincipal = useAulas({
     ...aba.filtros(agora),
+    ...filtrosHistorico,
     pagina,
     limite: AULAS_POR_PAGINA,
   });
 
+  // O back-end aceita apenas um status por consulta; em "Próximas", buscamos também aulas remarcadas futuras.
+  const consultaRemarcadas = useAulas({ status: 'REMARCADA', de: agora, pagina, limite: AULAS_POR_PAGINA }, ehProximas);
+
+  const isPending = consultaPrincipal.isPending || (ehProximas && consultaRemarcadas.isPending);
+  const isError = consultaPrincipal.isError || (ehProximas && consultaRemarcadas.isError);
+  const isPlaceholderData = consultaPrincipal.isPlaceholderData || (ehProximas && consultaRemarcadas.isPlaceholderData);
+  const itens = ehProximas
+    ? [...(consultaPrincipal.data?.itens ?? []), ...(consultaRemarcadas.data?.itens ?? [])]
+    : (consultaPrincipal.data?.itens ?? []);
+  const total = ehProximas
+    ? Math.max(consultaPrincipal.data?.total ?? 0, consultaRemarcadas.data?.total ?? 0)
+    : (consultaPrincipal.data?.total ?? 0);
+
+  function refetch() {
+    consultaPrincipal.refetch();
+    if (ehProximas) consultaRemarcadas.refetch();
+  }
+
+  function alterarStatus(valor: string) {
+    setStatusFiltro(valor as StatusAula | '');
+    setPagina(1);
+  }
+
+  function alterarDataInicial(valor: string) {
+    setDataInicial(valor);
+    setPagina(1);
+  }
+
+  function alterarDataFinal(valor: string) {
+    setDataFinal(valor);
+    setPagina(1);
+  }
+
+  function limparFiltros() {
+    setStatusFiltro('');
+    setDataInicial('');
+    setDataFinal('');
+    setPagina(1);
+  }
+
+  const barraDeFiltros = ehHistorico ? (
+    <section aria-label="Filtros do histórico" className="cartao mb-5 p-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+        <div className="min-w-0">
+          <label htmlFor="filtro-status" className="mb-1 block text-xs font-bold uppercase tracking-wide text-suave">
+            Status
+          </label>
+          <select
+            id="filtro-status"
+            value={statusFiltro}
+            onChange={(e) => alterarStatus(e.target.value)}
+            className="foco h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-tinta"
+          >
+            <option value="">Todos</option>
+            {OPCOES_STATUS_HISTORICO.map((status) => (
+              <option key={status} value={status}>
+                {ROTULO_STATUS[status]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="min-w-0">
+          <label htmlFor="filtro-data-de" className="mb-1 block text-xs font-bold uppercase tracking-wide text-suave">
+            Data inicial
+          </label>
+          <input
+            id="filtro-data-de"
+            type="date"
+            value={dataInicial}
+            max={dataFinal || undefined}
+            onChange={(e) => alterarDataInicial(e.target.value)}
+            className="foco h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-tinta"
+          />
+        </div>
+
+        <div className="min-w-0">
+          <label htmlFor="filtro-data-ate" className="mb-1 block text-xs font-bold uppercase tracking-wide text-suave">
+            Data final
+          </label>
+          <input
+            id="filtro-data-ate"
+            type="date"
+            value={dataFinal}
+            min={dataInicial || undefined}
+            onChange={(e) => alterarDataFinal(e.target.value)}
+            className="foco h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-tinta"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={limparFiltros}
+          disabled={!temFiltroAtivo}
+          className="botao-secundario h-11 w-full px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto"
+        >
+          Limpar filtros
+        </button>
+      </div>
+      {intervaloInvalido && (
+        <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+          A data inicial deve ser anterior ou igual à data final.
+        </p>
+      )}
+    </section>
+  ) : null;
+
   if (isPending) {
     return (
-      <div className="space-y-3" aria-busy="true">
-        {Array.from({ length: 3 }, (_, indice) => (
-          <div key={indice} className="cartao h-28 animate-pulse bg-white" aria-hidden="true" />
-        ))}
-      </div>
+      <>
+        {barraDeFiltros}
+        <div className="space-y-3" aria-busy="true">
+          {Array.from({ length: 3 }, (_, indice) => (
+            <div key={indice} className="cartao h-28 animate-pulse bg-white" aria-hidden="true" />
+          ))}
+        </div>
+      </>
     );
   }
 
   if (isError) {
     return (
-      <div className="cartao flex flex-col items-center gap-2 p-10 text-center">
-        <p className="font-bold text-tinta">Não foi possível carregar suas aulas.</p>
-        <button type="button" onClick={() => refetch()} className="botao-secundario mt-3">
-          <RefreshCw size={16} aria-hidden="true" />
-          Tentar novamente
-        </button>
-      </div>
+      <>
+        {barraDeFiltros}
+        <div className="cartao flex flex-col items-center gap-2 p-10 text-center">
+          <p className="font-bold text-tinta">Não foi possível carregar suas aulas.</p>
+          <button type="button" onClick={() => refetch()} className="botao-secundario mt-3">
+            <RefreshCw size={16} aria-hidden="true" />
+            Tentar novamente
+          </button>
+        </div>
+      </>
     );
   }
 
-  if (data.itens.length === 0) {
+  if (itens.length === 0) {
     return (
-      <div className="cartao p-10 text-center">
-        <p className="text-suave">{aba.vazio}</p>
-        {papel === 'ALUNO' && aba.id !== 'historico' && (
-          <Link to="/professores" className="botao-principal mt-6">
-            Encontrar professores
-          </Link>
-        )}
-      </div>
+      <>
+        {barraDeFiltros}
+        <div className="cartao p-10 text-center">
+          <p className="text-suave">
+            {temFiltroAtivo ? 'Nenhuma aula encontrada para os filtros selecionados.' : aba.vazio}
+          </p>
+          {papel === 'ALUNO' && aba.id !== 'historico' && (
+            <Link to="/professores" className="botao-principal mt-6">
+              Encontrar professores
+            </Link>
+          )}
+        </div>
+      </>
     );
   }
 
   const aulas = aba.ordemDoCalendario
-    ? [...data.itens].sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime())
-    : data.itens;
-  const totalDePaginas = Math.max(1, Math.ceil(data.total / AULAS_POR_PAGINA));
+    ? [...itens].sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime())
+    : itens;
+  const totalDePaginas = Math.max(1, Math.ceil(total / AULAS_POR_PAGINA));
 
   return (
     <>
+      {barraDeFiltros}
       <ul className={`space-y-3 transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}>
         {aulas.map((aula) => (
           <li key={aula.id}>
@@ -198,6 +349,8 @@ export function PaginaMinhasAulas() {
               <AvisoSucesso aoFechar={() => setMensagem(null)}>{mensagem}</AvisoSucesso>
             </div>
           )}
+
+          <LembretesProximasAulas />
 
           <div className="mt-8">
             <Abas

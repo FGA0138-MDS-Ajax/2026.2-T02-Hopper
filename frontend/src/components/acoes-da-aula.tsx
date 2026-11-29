@@ -10,12 +10,14 @@ import { FormularioRemarcar } from './formulario-remarcar';
 export function AcoesDaAula({
   aula,
   papel,
+  agora,
   podeRemarcar,
   podeCancelar,
   aoConcluir,
 }: {
   aula: Aula;
   papel: Papel;
+  agora: number;
   podeRemarcar: boolean;
   podeCancelar: boolean;
   aoConcluir: (mensagem: string) => void;
@@ -118,6 +120,7 @@ export function AcoesDaAula({
         <FormularioRemarcar
           aula={aula}
           papel={papel}
+          agora={agora}
           onCancelar={() => setModo('nenhum')}
           aoConcluir={(msg) => {
             setModo('nenhum');
