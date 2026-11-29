@@ -20,6 +20,13 @@ const esquemaStatusAula = z.enum([
   'REALIZADA',
 ]);
 
+const MENSAGEM_DURACAO = `A aula deve durar entre ${DURACAO_MINIMA_MINUTOS} e ${DURACAO_MAXIMA_MINUTOS} minutos`;
+
+function duracaoValida(inicio: Date, fim: Date): boolean {
+  const minutos = (fim.getTime() - inicio.getTime()) / MS_POR_MINUTO;
+  return minutos >= DURACAO_MINIMA_MINUTOS && minutos <= DURACAO_MAXIMA_MINUTOS;
+}
+
 export const esquemaCriarAula = z
   .object({
     professorId: esquemaId,
@@ -36,16 +43,10 @@ export const esquemaCriarAula = z
     message: 'O início deve ser anterior ao fim',
     path: ['fim'],
   })
-  .refine(
-    (aula) => {
-      const minutos = (aula.fim.getTime() - aula.inicio.getTime()) / MS_POR_MINUTO;
-      return minutos >= DURACAO_MINIMA_MINUTOS && minutos <= DURACAO_MAXIMA_MINUTOS;
-    },
-    {
-      message: `A aula deve durar entre ${DURACAO_MINIMA_MINUTOS} e ${DURACAO_MAXIMA_MINUTOS} minutos`,
-      path: ['fim'],
-    },
-  );
+  .refine((aula) => duracaoValida(aula.inicio, aula.fim), {
+    message: MENSAGEM_DURACAO,
+    path: ['fim'],
+  });
 
 export const esquemaListarAulas = esquemaPaginacao
   .extend({
@@ -73,8 +74,26 @@ export const esquemaCancelarAula = z.object({
   motivo: z.string().trim().min(MINIMO_MOTIVO_CANCELAMENTO).max(TAMANHO_MAXIMO_MOTIVO),
 });
 
+/** RF15: novo horário proposto para a aula, com as mesmas regras de duração do pedido. */
+export const esquemaProporRemarcacao = z
+  .object({ novoInicio: esquemaDataHora, novoFim: esquemaDataHora })
+  .refine((proposta) => proposta.novoInicio.getTime() < proposta.novoFim.getTime(), {
+    message: 'O início deve ser anterior ao fim',
+    path: ['novoFim'],
+  })
+  .refine((proposta) => duracaoValida(proposta.novoInicio, proposta.novoFim), {
+    message: MENSAGEM_DURACAO,
+    path: ['novoFim'],
+  });
+
+export const esquemaResponderRemarcacao = z.object({ aceita: z.boolean() });
+
+export const esquemaParametrosRemarcacao = z.object({ id: esquemaId, rid: esquemaId });
+
 export type EntradaCriarAula = z.infer<typeof esquemaCriarAula>;
 export type EntradaListarAulas = z.infer<typeof esquemaListarAulas>;
 export type EntradaAceitarAula = z.infer<typeof esquemaAceitarAula>;
 export type EntradaRecusarAula = z.infer<typeof esquemaRecusarAula>;
 export type EntradaCancelarAula = z.infer<typeof esquemaCancelarAula>;
+export type EntradaProporRemarcacao = z.infer<typeof esquemaProporRemarcacao>;
+export type EntradaResponderRemarcacao = z.infer<typeof esquemaResponderRemarcacao>;

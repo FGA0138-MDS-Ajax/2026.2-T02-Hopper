@@ -538,6 +538,456 @@ describe('casos complementares do C03 e do C04', () => {
   });
 });
 
+describe('remarcação de aula (CT08, RF15)', () => {
+  function propor(
+    usuario: UsuarioDeTeste,
+    aulaId: string,
+    novo: { inicio: string; fim: string },
+  ): request.Test {
+    return request(app)
+      .post(`/api/v1/aulas/${aulaId}/remarcacoes`)
+      .set(autorizado(usuario.token))
+      .send({ novoInicio: novo.inicio, novoFim: novo.fim });
+  }
+
+  function responder(
+    usuario: UsuarioDeTeste,
+    aulaId: string,
+    remarcacaoId: string,
+    aceita: boolean,
+  ): request.Test {
+    return request(app)
+      .patch(`/api/v1/aulas/${aulaId}/remarcacoes/${remarcacaoId}`)
+      .set(autorizado(usuario.token))
+      .send({ aceita });
+  }
+
+  async function aulaConfirmada(
+    usuario: UsuarioDeTeste = aluno,
+    quando = horario(2, 9),
+  ): Promise<string> {
+    const aulaId = await solicitarEObterId(usuario, quando);
+    const resposta = await aceitar(professor, aulaId);
+    if (resposta.status !== 200) throw new Error(JSON.stringify(resposta.body));
+    return aulaId;
+  }
+
+  async function horariosLivres(): Promise<string[]> {
+    const resposta = await request(app).get(`/api/v1/professores/${professorId}`);
+    return resposta.body.horariosLivres.map((item: { inicio: string }) => item.inicio);
+  }
+
+  it('aluno propõe, professor aceita: novo horário ocupado, antigo liberado e status REMARCADA', async () => {
+    const aulaId = await aulaConfirmada();
+    const novo = horario(3, 14);
+
+    const proposta = await propor(aluno, aulaId, novo);
+    expect(proposta.status).toBe(201);
+    expect(proposta.body).toMatchObject({
+      aulaId,
+      propostoPorId: aluno.id,
+      novoInicio: novo.inicio,
+      novoFim: novo.fim,
+      aceita: null,
+      propostoPor: { id: aluno.id, nome: 'Aluno Caio' },
+    });
+    // Até a resposta, a aula continua no horário antigo e a proposta aparece como pendente.
+    const lista = await request(app).get('/api/v1/aulas').set(autorizado(professor.token));
+    expect(lista.body.itens[0]).toMatchObject({
+      id: aulaId,
+      status: 'CONFIRMADA',
+      inicio: horario(2, 9).inicio,
+      remarcacaoPendente: { id: proposta.body.id, propostoPorId: aluno.id },
+    });
+    const avisoAoProfessor = await prisma.notificacao.findFirstOrThrow({
+      where: { usuarioId: professor.id, tipo: 'REMARCACAO' },
+    });
+    expect(avisoAoProfessor.aulaId).toBe(aulaId);
+
+    const resposta = await responder(professor, aulaId, proposta.body.id, true);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body).toMatchObject({
+      status: 'REMARCADA',
+      inicio: novo.inicio,
+      fim: novo.fim,
+      remarcacaoPendente: null,
+    });
+    expect(resposta.body.remarcacoes[0]).toMatchObject({ id: proposta.body.id, aceita: true });
+    expect(resposta.body.historico.map((item: { status: string }) => item.status)).toEqual([
+      'SOLICITADA',
+      'CONFIRMADA',
+      'REMARCADA',
+    ]);
+    expect(resposta.body.historico[2].autorId).toBe(professor.id);
+    const livres = await horariosLivres();
+    expect(livres).toContain(horario(2, 9).inicio);
+    expect(livres).not.toContain(novo.inicio);
+    const avisoAoAluno = await prisma.notificacao.findMany({
+      where: { usuarioId: aluno.id, tipo: 'REMARCACAO' },
+    });
+    expect(avisoAoAluno).toHaveLength(1);
+  });
+
+  it('professor propõe e o aluno decide; quem propôs não aprova a própria proposta (CT08.1)', async () => {
+    const aulaId = await aulaConfirmada();
+    const proposta = await propor(professor, aulaId, horario(3, 15));
+    expect(proposta.status).toBe(201);
+
+    const propria = await responder(professor, aulaId, proposta.body.id, true);
+    expect(propria.status).toBe(403);
+    // Uma segunda proposta não entra enquanto a primeira aguarda resposta.
+    const segunda = await propor(aluno, aulaId, horario(3, 16));
+    expect(segunda.status).toBe(409);
+    expect(segunda.body.erro.codigo).toBe('REMARCACAO_PENDENTE');
+
+    const resposta = await responder(aluno, aulaId, proposta.body.id, true);
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.status).toBe('REMARCADA');
+    expect(resposta.body.inicio).toBe(horario(3, 15).inicio);
+  });
+
+  it('recusa mantém horário e status e não ocupa o horário proposto (CT08.2)', async () => {
+    const aulaId = await aulaConfirmada();
+    const novo = horario(3, 14);
+    const proposta = await propor(aluno, aulaId, novo);
+
+    const resposta = await responder(professor, aulaId, proposta.body.id, false);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body).toMatchObject({
+      status: 'CONFIRMADA',
+      inicio: horario(2, 9).inicio,
+      remarcacaoPendente: null,
+    });
+    expect(resposta.body.remarcacoes[0].aceita).toBe(false);
+    expect(await horariosLivres()).toContain(novo.inicio);
+    const repetida = await responder(professor, aulaId, proposta.body.id, true);
+    expect(repetida.status).toBe(409);
+    expect(repetida.body.erro.codigo).toBe('REMARCACAO_JA_RESPONDIDA');
+    // Depois da recusa, uma nova proposta pode ser feita.
+    expect((await propor(aluno, aulaId, horario(3, 15))).status).toBe(201);
+  });
+
+  it('aceita mover a aula para um horário que se sobrepõe ao atual', async () => {
+    const aulaId = await aulaConfirmada(aluno, horario(2, 9));
+    // Das 9h às 10h para as 9h30 às 10h30: o novo horário cruza o antigo da própria aula.
+    const meiaHoraDepois = { inicio: horario(2, 9, 30).fim, fim: horario(2, 9, 90).fim };
+
+    const proposta = await propor(aluno, aulaId, meiaHoraDepois);
+    expect(proposta.status).toBe(201);
+    const resposta = await responder(professor, aulaId, proposta.body.id, true);
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.inicio).toBe(meiaHoraDepois.inicio);
+  });
+
+  it('recusa horário ocupado e aceita só uma de duas remarcações simultâneas (CT08.3)', async () => {
+    const primeira = await aulaConfirmada(aluno, horario(2, 9));
+    const segunda = await aulaConfirmada(outroAluno, horario(2, 11));
+
+    const ocupado = await propor(aluno, primeira, horario(2, 11));
+    expect(ocupado.status).toBe(409);
+    expect(ocupado.body.erro.codigo).toBe('HORARIO_INDISPONIVEL');
+
+    const alvo = horario(3, 14);
+    const propostaA = await propor(aluno, primeira, alvo);
+    const propostaB = await propor(outroAluno, segunda, alvo);
+    expect([propostaA.status, propostaB.status]).toEqual([201, 201]);
+
+    const respostas = await Promise.all([
+      responder(professor, primeira, propostaA.body.id, true),
+      responder(professor, segunda, propostaB.body.id, true),
+    ]);
+
+    expect(respostas.map((resposta) => resposta.status).sort()).toEqual([200, 409]);
+    const noAlvo = await prisma.aula.count({
+      where: { professorId, status: 'REMARCADA', inicio: new Date(alvo.inicio) },
+    });
+    expect(noAlvo).toBe(1);
+    // A aula que perdeu a disputa continua no horário original (M4 = 0).
+    const perdedora = respostas[0].status === 409 ? primeira : segunda;
+    const original = perdedora === primeira ? horario(2, 9) : horario(2, 11);
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: perdedora } });
+    expect(estado.status).toBe('CONFIRMADA');
+    expect(estado.inicio.toISOString()).toBe(new Date(original.inicio).toISOString());
+  });
+
+  it('ao aceitar, recusa os pedidos pendentes para o novo horário (RF12)', async () => {
+    const aulaId = await aulaConfirmada();
+    const novo = horario(3, 14);
+    const pedido = await solicitarEObterId(outroAluno, novo);
+    const proposta = await propor(aluno, aulaId, novo);
+
+    expect((await responder(professor, aulaId, proposta.body.id, true)).status).toBe(200);
+
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: pedido } });
+    expect(estado.status).toBe('RECUSADA');
+  });
+
+  it('terceiros não propõem nem respondem remarcações da aula (CT08.4)', async () => {
+    const aulaId = await aulaConfirmada();
+    expect((await propor(outroAluno, aulaId, horario(3, 14))).status).toBe(403);
+    expect((await propor(outroProfessor, aulaId, horario(3, 14))).status).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post(`/api/v1/aulas/${aulaId}/remarcacoes`)
+          .send({ novoInicio: horario(3, 14).inicio, novoFim: horario(3, 14).fim })
+      ).status,
+    ).toBe(401);
+
+    const proposta = await propor(aluno, aulaId, horario(3, 14));
+    expect((await responder(outroAluno, aulaId, proposta.body.id, true)).status).toBe(403);
+    expect((await responder(outroProfessor, aulaId, proposta.body.id, true)).status).toBe(403);
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: aulaId } });
+    expect(estado.status).toBe('CONFIRMADA');
+    expect(
+      (await responder(professor, aulaId, '11111111-1111-4111-8111-111111111111', true)).status,
+    ).toBe(404);
+  });
+
+  it('recusa horário no passado, invertido ou inválido sem alterar a aula (CT08.5)', async () => {
+    const aulaId = await aulaConfirmada();
+
+    const passado = await propor(aluno, aulaId, horario(-1, 9));
+    expect(passado.status).toBe(400);
+    expect(passado.body.erro.codigo).toBe('AULA_NO_PASSADO');
+
+    const atual = horario(2, 9);
+    const igual = await propor(aluno, aulaId, atual);
+    expect(igual.status).toBe(400);
+    expect(igual.body.erro.codigo).toBe('HORARIO_IGUAL');
+
+    const invertido = await propor(aluno, aulaId, {
+      inicio: horario(3, 15).inicio,
+      fim: horario(3, 14).inicio,
+    });
+    expect(invertido.status).toBe(422);
+    expect((await propor(aluno, aulaId, horario(3, 14, 20))).status).toBe(422);
+    const semCorpo = await request(app)
+      .post(`/api/v1/aulas/${aulaId}/remarcacoes`)
+      .set(autorizado(aluno.token))
+      .send({});
+    expect(semCorpo.status).toBe(422);
+
+    expect(await prisma.remarcacao.count()).toBe(0);
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: aulaId } });
+    expect(estado.status).toBe('CONFIRMADA');
+  });
+
+  it('não remarca pedido ainda não confirmado', async () => {
+    const aulaId = await solicitarEObterId(aluno);
+    const resposta = await propor(aluno, aulaId, horario(3, 14));
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+});
+
+const MS_POR_HORA = 60 * 60 * 1000;
+
+function cancelar(
+  usuario: UsuarioDeTeste,
+  aulaId: string,
+  corpo: Record<string, unknown> = { motivo: 'Imprevisto de saúde' },
+): request.Test {
+  return request(app)
+    .patch(`/api/v1/aulas/${aulaId}/cancelar`)
+    .set(autorizado(usuario.token))
+    .send(corpo);
+}
+
+async function confirmarAula(
+  usuario: UsuarioDeTeste = aluno,
+  quando = horario(2, 9),
+): Promise<string> {
+  const aulaId = await solicitarEObterId(usuario, quando);
+  const resposta = await aceitar(professor, aulaId);
+  if (resposta.status !== 200) throw new Error(JSON.stringify(resposta.body));
+  return aulaId;
+}
+
+/** Leva a aula para um horário relativo a agora, direto no banco (a API não aceita datas passadas). */
+async function moverAula(aulaId: string, horasAPartirDeAgora: number): Promise<void> {
+  const inicio = new Date(Date.now() + horasAPartirDeAgora * MS_POR_HORA);
+  await prisma.aula.update({
+    where: { id: aulaId },
+    data: { inicio, fim: new Date(inicio.getTime() + MS_POR_HORA) },
+  });
+}
+
+describe('cancelamento de aula (CT09, RF16)', () => {
+  it('aluno cancela aula confirmada: grava o motivo, avisa o professor e libera o horário', async () => {
+    const aulaId = await confirmarAula();
+
+    const resposta = await cancelar(aluno, aulaId);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body).toMatchObject({
+      status: 'CANCELADA',
+      motivoCancelamento: 'Imprevisto de saúde',
+    });
+    const ultimo = resposta.body.historico[resposta.body.historico.length - 1];
+    expect(ultimo).toMatchObject({
+      status: 'CANCELADA',
+      motivo: 'Imprevisto de saúde',
+      autorId: aluno.id,
+    });
+    const aviso = await prisma.notificacao.findFirstOrThrow({
+      where: { usuarioId: professor.id, tipo: 'CANCELAMENTO' },
+    });
+    expect(aviso.aulaId).toBe(aulaId);
+    expect(aviso.mensagem).toContain('Motivo: Imprevisto de saúde');
+
+    const perfil = await request(app).get(`/api/v1/professores/${professorId}`);
+    expect(perfil.body.horariosLivres.map((item: { inicio: string }) => item.inicio)).toContain(
+      horario(2, 9).inicio,
+    );
+    // O horário liberado pode ser solicitado e confirmado de novo.
+    const novo = await solicitarEObterId(outroAluno);
+    expect((await aceitar(professor, novo)).status).toBe(200);
+  });
+
+  it('professor cancela aula confirmada ou remarcada e o aluno é avisado', async () => {
+    const confirmada = await confirmarAula(aluno, horario(2, 9));
+    const remarcada = await confirmarAula(aluno, horario(2, 10));
+    await prisma.aula.update({ where: { id: remarcada }, data: { status: 'REMARCADA' } });
+
+    expect((await cancelar(professor, confirmada)).status).toBe(200);
+    const resposta = await cancelar(professor, remarcada);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.status).toBe('CANCELADA');
+    const avisos = await prisma.notificacao.findMany({
+      where: { usuarioId: aluno.id, tipo: 'CANCELAMENTO' },
+    });
+    expect(avisos).toHaveLength(2);
+  });
+
+  it('o aluno desiste do pedido ainda pendente, mas o professor não cancela pedido', async () => {
+    const pedido = await solicitarEObterId(aluno);
+
+    const doProfessor = await cancelar(professor, pedido);
+    expect(doProfessor.status).toBe(403);
+
+    const doAluno = await cancelar(aluno, pedido, { motivo: 'Mudei de planos' });
+    expect(doAluno.status).toBe(200);
+    expect(doAluno.body.status).toBe('CANCELADA');
+  });
+
+  it('exige motivo entre 3 e 300 caracteres e não altera a aula quando ele é inválido', async () => {
+    const aulaId = await confirmarAula();
+
+    for (const corpo of [{}, { motivo: '' }, { motivo: '  ab  ' }, { motivo: 'x'.repeat(301) }]) {
+      const resposta = await cancelar(aluno, aulaId, corpo);
+      expect(resposta.status).toBe(422);
+    }
+
+    const estado = await prisma.aula.findUniqueOrThrow({ where: { id: aulaId } });
+    expect(estado.status).toBe('CONFIRMADA');
+    expect(estado.motivoCancelamento).toBeNull();
+  });
+
+  it('nega a terceiros, exige login, responde 404 e não cancela duas vezes', async () => {
+    const aulaId = await confirmarAula();
+
+    expect((await cancelar(outroAluno, aulaId)).status).toBe(403);
+    expect((await cancelar(outroProfessor, aulaId)).status).toBe(403);
+    expect(
+      (await request(app).patch(`/api/v1/aulas/${aulaId}/cancelar`).send({ motivo: 'Teste' }))
+        .status,
+    ).toBe(401);
+    expect((await cancelar(aluno, '11111111-1111-4111-8111-111111111111')).status).toBe(404);
+
+    expect((await cancelar(aluno, aulaId)).status).toBe(200);
+    const repetido = await cancelar(aluno, aulaId);
+    expect(repetido.status).toBe(400);
+    expect(repetido.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+
+  it('não cancela aula recusada', async () => {
+    const pedido = await solicitarEObterId(aluno);
+    await recusar(professor, pedido);
+
+    const resposta = await cancelar(aluno, pedido);
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+});
+
+describe('aulas realizadas (RF17)', () => {
+  it('ao listar, a aula confirmada que já terminou vira REALIZADA, sem autor no histórico', async () => {
+    const passada = await confirmarAula(aluno, horario(2, 9));
+    const futura = await confirmarAula(aluno, horario(2, 10));
+    const pedidoVencido = await solicitarEObterId(aluno, horario(2, 14));
+    await moverAula(passada, -3);
+    await moverAula(pedidoVencido, -5);
+
+    const lista = await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    expect(lista.status).toBe(200);
+    const status = Object.fromEntries(
+      lista.body.itens.map((item: { id: string; status: string }) => [item.id, item.status]),
+    );
+    expect(status).toEqual({
+      [passada]: 'REALIZADA',
+      [futura]: 'CONFIRMADA',
+      // Pedido que nunca foi confirmado não vira aula realizada.
+      [pedidoVencido]: 'SOLICITADA',
+    });
+    const historico = await prisma.historicoStatus.findMany({
+      where: { aulaId: passada, status: 'REALIZADA' },
+    });
+    expect(historico).toHaveLength(1);
+    expect(historico[0].autorId).toBeNull();
+  });
+
+  it('o detalhe também marca a aula, sem repetir o histórico, e mantém o contato liberado', async () => {
+    const aulaId = await confirmarAula();
+    await moverAula(aulaId, -3);
+
+    const primeira = await request(app)
+      .get(`/api/v1/aulas/${aulaId}`)
+      .set(autorizado(professor.token));
+    const segunda = await request(app).get(`/api/v1/aulas/${aulaId}`).set(autorizado(aluno.token));
+
+    expect(primeira.status).toBe(200);
+    expect(primeira.body.status).toBe('REALIZADA');
+    expect(segunda.body.status).toBe('REALIZADA');
+    expect(
+      segunda.body.historico.filter((item: { status: string }) => item.status === 'REALIZADA'),
+    ).toHaveLength(1);
+    expect(segunda.body.contato).toMatchObject({ nome: 'Prof Ana', email: 'ana@exemplo.com' });
+  });
+
+  it('marca apenas as aulas de quem consulta', async () => {
+    const minha = await confirmarAula(aluno, horario(2, 9));
+    const deOutro = await confirmarAula(outroAluno, horario(2, 10));
+    await moverAula(minha, -3);
+    await moverAula(deOutro, -5);
+
+    await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    expect((await prisma.aula.findUniqueOrThrow({ where: { id: minha } })).status).toBe(
+      'REALIZADA',
+    );
+    expect((await prisma.aula.findUniqueOrThrow({ where: { id: deOutro } })).status).toBe(
+      'CONFIRMADA',
+    );
+  });
+
+  it('aula realizada não pode mais ser cancelada', async () => {
+    const aulaId = await confirmarAula();
+    await moverAula(aulaId, -3);
+    await request(app).get('/api/v1/aulas').set(autorizado(aluno.token));
+
+    const resposta = await cancelar(aluno, aulaId);
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro.codigo).toBe('TRANSICAO_INVALIDA');
+  });
+});
+
 describe('aviso de aula realizada (RF13, RF17)', () => {
   it('avisa o aluno e o professor uma única vez quando a aula vira REALIZADA', async () => {
     const aulaId = await solicitarEObterId(aluno);

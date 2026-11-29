@@ -10,7 +10,12 @@ import type { AgendaRepositorio, BloqueioDados } from './agenda.repository';
 import type { EntradaCriarBloqueio, EntradaSubstituirGrade } from './agenda.schemas';
 
 export interface ProvedorDeOcupacao {
-  listarIntervalosOcupados(professorId: string, de: Date, ate: Date): Promise<Intervalo[]>;
+  listarIntervalosOcupados(
+    professorId: string,
+    de: Date,
+    ate: Date,
+    ignorarAulaId?: string,
+  ): Promise<Intervalo[]>;
 }
 
 export interface DependenciasAgendaService {
@@ -79,7 +84,16 @@ export class AgendaService {
     return gerarHorariosLivres({ grade, bloqueios, ocupados, de, ate, agora: this.agora() });
   }
 
-  async estaLivre(professorId: string, inicio: Date, fim: Date): Promise<boolean> {
+  /**
+   * O intervalo está na grade, sem bloqueio e sem outra aula ocupando o horário. Na remarcação
+   * (RF15), ignorarAulaId tira da conta a própria aula, que ainda ocupa o horário antigo.
+   */
+  async estaLivre(
+    professorId: string,
+    inicio: Date,
+    fim: Date,
+    ignorarAulaId?: string,
+  ): Promise<boolean> {
     if (inicio.getTime() >= fim.getTime() || inicio.getTime() <= this.agora().getTime()) {
       return false;
     }
@@ -87,7 +101,7 @@ export class AgendaService {
     const [grade, bloqueios, ocupados] = await Promise.all([
       this.deps.repositorio.listarGrade(professorId),
       this.deps.repositorio.listarIntervalosBloqueados(professorId, inicio, fim),
-      this.deps.ocupacao.listarIntervalosOcupados(professorId, inicio, fim),
+      this.deps.ocupacao.listarIntervalosOcupados(professorId, inicio, fim, ignorarAulaId),
     ]);
     if (!intervaloCabeNaGrade(grade, intervalo)) return false;
     return ![...bloqueios, ...ocupados].some((item) => intervalosSobrepoem(intervalo, item));

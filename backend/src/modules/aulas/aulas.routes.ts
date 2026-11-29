@@ -8,7 +8,10 @@ import {
   esquemaAceitarAula,
   esquemaCancelarAula,
   esquemaCriarAula,
+  esquemaParametrosRemarcacao,
+  esquemaProporRemarcacao,
   esquemaRecusarAula,
+  esquemaResponderRemarcacao,
 } from './aulas.schemas';
 
 const apenasAluno = [autenticar, autorizar('ALUNO')];
@@ -42,6 +45,18 @@ export function criarRotasAulas(controlador: AulasController): Router {
     ...alunoOuProfessor,
     validar({ params: esquemaParametroId, body: esquemaCancelarAula }),
     controlador.cancelar,
+  );
+  rotas.post(
+    '/:id/remarcacoes',
+    ...alunoOuProfessor,
+    validar({ params: esquemaParametroId, body: esquemaProporRemarcacao }),
+    controlador.proporRemarcacao,
+  );
+  rotas.patch(
+    '/:id/remarcacoes/:rid',
+    ...alunoOuProfessor,
+    validar({ params: esquemaParametrosRemarcacao, body: esquemaResponderRemarcacao }),
+    controlador.responderRemarcacao,
   );
   return rotas;
 }

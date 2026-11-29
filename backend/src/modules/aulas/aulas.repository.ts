@@ -5,6 +5,17 @@ import type { Intervalo, Modalidade, Paginacao, StatusAula } from '../../shared/
 import { ehViolacaoDeExclusao } from '../../shared/utils/erros-banco';
 import { STATUS_QUE_OCUPAM_HORARIO } from './aulas.estados';
 
+export interface RemarcacaoDados {
+  id: string;
+  aulaId: string;
+  propostoPorId: string;
+  novoInicio: Date;
+  novoFim: Date;
+  aceita: boolean | null;
+  criadoEm: Date;
+  propostoPor: { id: string; nome: string };
+}
+
 export interface AulaResumo {
   id: string;
   inicio: Date;
@@ -18,6 +29,8 @@ export interface AulaResumo {
   materia: { id: string; nome: string; nivel: string };
   aluno: { id: string; nome: string };
   professor: { id: string; usuarioId: string; nome: string };
+  /** RF15: proposta de novo horário que ainda aguarda a resposta da outra parte. */
+  remarcacaoPendente: RemarcacaoDados | null;
 }
 
 export interface HistoricoDados {
@@ -27,13 +40,21 @@ export interface HistoricoDados {
   autorId: string | null;
 }
 
-export interface RemarcacaoDados {
-  id: string;
+export interface NovaRemarcacao {
+  aulaId: string;
   propostoPorId: string;
   novoInicio: Date;
   novoFim: Date;
-  aceita: boolean | null;
-  criadoEm: Date;
+}
+
+export interface DadosAplicarRemarcacao {
+  aulaId: string;
+  remarcacaoId: string;
+  de: StatusAula;
+  novoInicio: Date;
+  novoFim: Date;
+  autorId: string;
+  motivo: string;
 }
 
 export interface AulaDetalhe extends AulaResumo {
@@ -85,7 +106,13 @@ export interface AulasRepositorio {
   criarAulas(tx: Transacao, aulas: NovaAula[], autorId: string): Promise<AulaResumo[]>;
   buscarPorId(id: string): Promise<AulaDetalhe | null>;
   listar(filtro: FiltroListagemAulas, paginacao: Paginacao): Promise<ResultadoListagemAulas>;
-  listarIntervalosOcupados(professorId: string, de: Date, ate: Date): Promise<Intervalo[]>;
+  /** Horários ocupados pelo professor; ignorarAulaId tira da conta a aula que está sendo remarcada. */
+  listarIntervalosOcupados(
+    professorId: string,
+    de: Date,
+    ate: Date,
+    ignorarAulaId?: string,
+  ): Promise<Intervalo[]>;
   existeConflito(
     tx: Transacao,
     professorId: string,
@@ -116,12 +143,39 @@ export interface AulasRepositorio {
     filtro: FiltroAulasVencidas,
     agora: Date,
   ): Promise<AulaResumo[]>;
+  /** RF15: propostas de remarcação da aula que ainda não foram respondidas. */
+  listarRemarcacoesPendentes(tx: Transacao, aulaId: string): Promise<RemarcacaoDados[]>;
+  criarRemarcacao(tx: Transacao, dados: NovaRemarcacao): Promise<RemarcacaoDados>;
+  /** Marca a proposta como recusada. Devolve false se ela já tinha sido respondida. */
+  recusarRemarcacao(tx: Transacao, remarcacaoId: string): Promise<boolean>;
+  /**
+   * RF15: aceita a proposta, move a aula para o novo horário com o status REMARCADA e grava o
+   * histórico. A restrição de exclusão do banco recusa o novo horário se ele já estiver ocupado.
+   */
+  aplicarRemarcacao(tx: Transacao, dados: DadosAplicarRemarcacao): Promise<void>;
 }
+
+const selecaoRemarcacao = {
+  id: true,
+  aulaId: true,
+  propostoPorId: true,
+  novoInicio: true,
+  novoFim: true,
+  aceita: true,
+  criadoEm: true,
+  propostoPor: { select: { id: true, nome: true } },
+} satisfies Prisma.RemarcacaoSelect;
 
 const inclusaoResumo = {
   materia: { select: { id: true, nome: true, nivel: true } },
   aluno: { select: { id: true, nome: true } },
   professor: { select: { id: true, usuarioId: true, usuario: { select: { nome: true } } } },
+  remarcacoes: {
+    where: { aceita: null },
+    select: selecaoRemarcacao,
+    orderBy: { criadoEm: 'desc' },
+    take: 1,
+  },
 } satisfies Prisma.AulaInclude;
 
 const inclusaoDetalhe = {
@@ -131,20 +185,26 @@ const inclusaoDetalhe = {
     orderBy: [{ dataHora: 'asc' }, { id: 'asc' }],
   },
   remarcacoes: {
-    select: {
-      id: true,
-      propostoPorId: true,
-      novoInicio: true,
-      novoFim: true,
-      aceita: true,
-      criadoEm: true,
-    },
+    select: selecaoRemarcacao,
     orderBy: { criadoEm: 'asc' },
   },
 } satisfies Prisma.AulaInclude;
 
 type RegistroResumo = Prisma.AulaGetPayload<{ include: typeof inclusaoResumo }>;
 type RegistroDetalhe = Prisma.AulaGetPayload<{ include: typeof inclusaoDetalhe }>;
+
+/**
+ * A proposta mais recente ainda sem resposta. Só vale enquanto a aula ocupa o horário: se ela foi
+ * cancelada ou já aconteceu, não há mais o que remarcar.
+ */
+function remarcacaoPendente(
+  status: StatusAula,
+  remarcacoes: RemarcacaoDados[],
+): RemarcacaoDados | null {
+  if (!STATUS_QUE_OCUPAM_HORARIO.includes(status)) return null;
+  const pendentes = remarcacoes.filter((item) => item.aceita === null);
+  return pendentes.length ? pendentes[pendentes.length - 1] : null;
+}
 
 function paraResumo(registro: RegistroResumo): AulaResumo {
   return {
@@ -164,6 +224,7 @@ function paraResumo(registro: RegistroResumo): AulaResumo {
       usuarioId: registro.professor.usuarioId,
       nome: registro.professor.usuario.nome,
     },
+    remarcacaoPendente: remarcacaoPendente(registro.status, registro.remarcacoes),
   };
 }
 
@@ -225,10 +286,16 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
     return { itens: registros.map(paraResumo), total };
   }
 
-  listarIntervalosOcupados(professorId: string, de: Date, ate: Date): Promise<Intervalo[]> {
+  listarIntervalosOcupados(
+    professorId: string,
+    de: Date,
+    ate: Date,
+    ignorarAulaId?: string,
+  ): Promise<Intervalo[]> {
     return prisma.aula.findMany({
       where: {
         professorId,
+        ...(ignorarAulaId ? { id: { not: ignorarAulaId } } : {}),
         status: { in: STATUS_QUE_OCUPAM_HORARIO },
         inicio: { lt: ate },
         fim: { gt: de },
@@ -318,6 +385,66 @@ export class AulasRepositorioPrisma implements AulasRepositorio {
       marcadas.push({ ...paraResumo(candidata), status: 'REALIZADA' });
     }
     return marcadas;
+  }
+
+  listarRemarcacoesPendentes(tx: Transacao, aulaId: string): Promise<RemarcacaoDados[]> {
+    return tx.remarcacao.findMany({
+      where: { aulaId, aceita: null },
+      select: selecaoRemarcacao,
+      orderBy: { criadoEm: 'asc' },
+    });
+  }
+
+  criarRemarcacao(tx: Transacao, dados: NovaRemarcacao): Promise<RemarcacaoDados> {
+    return tx.remarcacao.create({ data: dados, select: selecaoRemarcacao });
+  }
+
+  async recusarRemarcacao(tx: Transacao, remarcacaoId: string): Promise<boolean> {
+    const resultado = await tx.remarcacao.updateMany({
+      where: { id: remarcacaoId, aceita: null },
+      data: { aceita: false },
+    });
+    return resultado.count > 0;
+  }
+
+  async aplicarRemarcacao(tx: Transacao, dados: DadosAplicarRemarcacao): Promise<void> {
+    // A condição aceita: null vai no próprio UPDATE: duas respostas simultâneas não aplicam a
+    // mesma proposta duas vezes.
+    const proposta = await tx.remarcacao.updateMany({
+      where: { id: dados.remarcacaoId, aulaId: dados.aulaId, aceita: null },
+      data: { aceita: true },
+    });
+    if (proposta.count === 0) {
+      throw new ErroConflito('Esta proposta já foi respondida', 'REMARCACAO_JA_RESPONDIDA');
+    }
+    try {
+      const atualizadas = await tx.aula.updateMany({
+        where: { id: dados.aulaId, status: dados.de },
+        data: { inicio: dados.novoInicio, fim: dados.novoFim, status: 'REMARCADA' },
+      });
+      if (atualizadas.count === 0) {
+        throw new ErroConflito(
+          'O status da aula mudou durante a operação. Atualize e tente novamente',
+          'STATUS_DESATUALIZADO',
+        );
+      }
+    } catch (erro) {
+      if (ehViolacaoDeExclusao(erro)) {
+        throw new ErroConflito(
+          'Já existe uma aula confirmada neste horário',
+          'CONFLITO_DE_HORARIO',
+        );
+      }
+      throw erro;
+    }
+    await tx.historicoStatus.create({
+      data: {
+        aulaId: dados.aulaId,
+        status: 'REMARCADA',
+        motivo: dados.motivo,
+        autorId: dados.autorId,
+      },
+    });
   }
 
   async transicionar(tx: Transacao, dados: DadosTransicao): Promise<void> {

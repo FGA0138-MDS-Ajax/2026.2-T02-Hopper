@@ -49,6 +49,7 @@ const resumo: AulaResumo = {
   materia: { id: 'm1', nome: 'Matemática', nivel: 'Médio' },
   aluno: { id: 'u-aluno', nome: 'Caio' },
   professor: { id: 'p1', usuarioId: 'u-prof', nome: 'Ana' },
+  remarcacaoPendente: null,
 };
 
 function criarDetalhe(alteracoes: Partial<AulaDetalhe> = {}): AulaDetalhe {
@@ -75,6 +76,10 @@ function criarServico(detalhe: AulaDetalhe | null = criarDetalhe()) {
     listarPedidosSobrepostos: vi.fn().mockResolvedValue([]),
     listarPedidosDaSerie: vi.fn().mockResolvedValue([]),
     marcarVencidasComoRealizadas: vi.fn().mockResolvedValue([]),
+    listarRemarcacoesPendentes: vi.fn().mockResolvedValue([]),
+    criarRemarcacao: vi.fn(),
+    recusarRemarcacao: vi.fn().mockResolvedValue(true),
+    aplicarRemarcacao: vi.fn().mockResolvedValue(undefined),
   };
   const usuarios: Mocked<ServicoDeUsuariosParaAulas> = {
     obterProfessorParaAula: vi.fn().mockResolvedValue(professorParaAula),
@@ -807,6 +812,348 @@ describe('AulasService', () => {
     });
   });
 
+  describe('proporRemarcacao (RF15)', () => {
+    const NOVO_INICIO = criarDataBrasilia(2026, 11, 10, 14);
+    const NOVO_FIM = criarDataBrasilia(2026, 11, 10, 15);
+    const proposta = { novoInicio: NOVO_INICIO, novoFim: NOVO_FIM };
+    const criada = {
+      id: 'r1',
+      aulaId: 'a1',
+      propostoPorId: 'u-aluno',
+      novoInicio: NOVO_INICIO,
+      novoFim: NOVO_FIM,
+      aceita: null,
+      criadoEm: AGORA,
+      propostoPor: { id: 'u-aluno', nome: 'Caio' },
+    };
+
+    it('aluno propõe novo horário: grava a proposta e avisa o professor na mesma transação', async () => {
+      const { servico, repositorio, agenda, notificacoes, transacao } = criarServico(
+        criarDetalhe({ status: 'CONFIRMADA' }),
+      );
+      repositorio.criarRemarcacao.mockResolvedValue(criada);
+
+      const resultado = await servico.proporRemarcacao(aluno, 'a1', proposta);
+
+      expect(resultado).toEqual(criada);
+      expect(agenda.estaLivre).toHaveBeenCalledWith('p1', NOVO_INICIO, NOVO_FIM, 'a1');
+      expect(transacao).toHaveBeenCalledTimes(1);
+      expect(repositorio.bloquearAgendaDoProfessor).toHaveBeenCalledWith(tx, 'p1');
+      expect(repositorio.criarRemarcacao).toHaveBeenCalledWith(tx, {
+        aulaId: 'a1',
+        propostoPorId: 'u-aluno',
+        novoInicio: NOVO_INICIO,
+        novoFim: NOVO_FIM,
+      });
+      expect(notificacoes.notificar).toHaveBeenCalledWith(tx, {
+        usuarioId: 'u-prof',
+        aulaId: 'a1',
+        tipo: 'REMARCACAO',
+        mensagem:
+          'Caio propôs remarcar a aula de Matemática de 09/11/2026 às 09:00 para 10/11/2026 às 14:00.',
+      });
+      // A aula continua no horário antigo até a resposta.
+      expect(repositorio.transicionar).not.toHaveBeenCalled();
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+    });
+
+    it('professor propõe em aula já remarcada e o aluno é avisado', async () => {
+      const { servico, repositorio, notificacoes } = criarServico(
+        criarDetalhe({ status: 'REMARCADA' }),
+      );
+      repositorio.criarRemarcacao.mockResolvedValue({ ...criada, propostoPorId: 'u-prof' });
+
+      await servico.proporRemarcacao(professorUsuario, 'a1', proposta);
+
+      expect(repositorio.criarRemarcacao).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ propostoPorId: 'u-prof' }),
+      );
+      expect(notificacoes.notificar).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ usuarioId: 'u-aluno', tipo: 'REMARCACAO' }),
+      );
+      expect(notificacoes.notificar.mock.calls[0][1].mensagem).toContain('Ana propôs remarcar');
+    });
+
+    it('só remarca aula confirmada ou remarcada', async () => {
+      for (const status of ['SOLICITADA', 'RECUSADA', 'CANCELADA', 'REALIZADA'] as const) {
+        const { servico, repositorio } = criarServico(criarDetalhe({ status }));
+
+        const erro = await capturarErro(servico.proporRemarcacao(aluno, 'a1', proposta));
+
+        expect(erro).toBeInstanceOf(ErroRegraNegocio);
+        expect(erro.codigo).toBe('TRANSICAO_INVALIDA');
+        expect(repositorio.criarRemarcacao).not.toHaveBeenCalled();
+      }
+    });
+
+    it('recusa aula que já começou, horário novo no passado e horário igual ao atual', async () => {
+      const casos = [
+        {
+          detalhe: criarDetalhe({
+            status: 'CONFIRMADA',
+            inicio: criarDataBrasilia(2026, 11, 6, 9, 30),
+            fim: criarDataBrasilia(2026, 11, 6, 10, 30),
+          }),
+          entrada: proposta,
+          codigo: 'AULA_NO_PASSADO',
+        },
+        {
+          detalhe: criarDetalhe({ status: 'CONFIRMADA' }),
+          entrada: {
+            novoInicio: criarDataBrasilia(2026, 11, 6, 9),
+            novoFim: criarDataBrasilia(2026, 11, 6, 10),
+          },
+          codigo: 'AULA_NO_PASSADO',
+        },
+        {
+          detalhe: criarDetalhe({ status: 'CONFIRMADA' }),
+          entrada: { novoInicio: INICIO, novoFim: FIM },
+          codigo: 'HORARIO_IGUAL',
+        },
+      ];
+      for (const caso of casos) {
+        const { servico, repositorio } = criarServico(caso.detalhe);
+
+        const erro = await capturarErro(servico.proporRemarcacao(aluno, 'a1', caso.entrada));
+
+        expect(erro).toBeInstanceOf(ErroRegraNegocio);
+        expect(erro.codigo).toBe(caso.codigo);
+        expect(repositorio.criarRemarcacao).not.toHaveBeenCalled();
+      }
+    });
+
+    it('recusa com 409 o horário fora da agenda do professor', async () => {
+      const { servico, repositorio, agenda } = criarServico(criarDetalhe({ status: 'CONFIRMADA' }));
+      agenda.estaLivre.mockResolvedValue(false);
+
+      const erro = await capturarErro(servico.proporRemarcacao(aluno, 'a1', proposta));
+
+      expect(erro).toBeInstanceOf(ErroConflito);
+      expect(erro.codigo).toBe('HORARIO_INDISPONIVEL');
+      expect(repositorio.criarRemarcacao).not.toHaveBeenCalled();
+    });
+
+    it('não aceita segunda proposta enquanto a anterior aguarda resposta', async () => {
+      const { servico, repositorio, notificacoes } = criarServico(
+        criarDetalhe({ status: 'CONFIRMADA' }),
+      );
+      repositorio.listarRemarcacoesPendentes.mockResolvedValue([criada]);
+
+      const erro = await capturarErro(servico.proporRemarcacao(professorUsuario, 'a1', proposta));
+
+      expect(erro).toBeInstanceOf(ErroConflito);
+      expect(erro.codigo).toBe('REMARCACAO_PENDENTE');
+      expect(repositorio.criarRemarcacao).not.toHaveBeenCalled();
+      expect(notificacoes.notificar).not.toHaveBeenCalled();
+    });
+
+    it('encerra a proposta pendente cujo horário já passou e aceita a nova', async () => {
+      const { servico, repositorio } = criarServico(criarDetalhe({ status: 'CONFIRMADA' }));
+      const vencida = { ...criada, id: 'r0', novoInicio: criarDataBrasilia(2026, 11, 6, 8) };
+      repositorio.listarRemarcacoesPendentes.mockResolvedValue([vencida]);
+      repositorio.criarRemarcacao.mockResolvedValue(criada);
+
+      await servico.proporRemarcacao(aluno, 'a1', proposta);
+
+      expect(repositorio.recusarRemarcacao).toHaveBeenCalledWith(tx, 'r0');
+      expect(repositorio.criarRemarcacao).toHaveBeenCalled();
+    });
+
+    it('nega a quem não participa com 403 e responde 404 para aula inexistente', async () => {
+      const { servico, repositorio } = criarServico(criarDetalhe({ status: 'CONFIRMADA' }));
+
+      const estranho = await capturarErro(
+        servico.proporRemarcacao({ id: 'outro', perfil: 'PROFESSOR' }, 'a1', proposta),
+      );
+      expect(estranho).toBeInstanceOf(ErroProibido);
+      expect(repositorio.criarRemarcacao).not.toHaveBeenCalled();
+
+      const inexistente = criarServico(null);
+      expect(
+        await capturarErro(inexistente.servico.proporRemarcacao(aluno, 'a9', proposta)),
+      ).toBeInstanceOf(ErroNaoEncontrado);
+    });
+  });
+
+  describe('responderRemarcacao (RF15)', () => {
+    const NOVO_INICIO = criarDataBrasilia(2026, 11, 10, 14);
+    const NOVO_FIM = criarDataBrasilia(2026, 11, 10, 15);
+    const pendente = {
+      id: 'r1',
+      aulaId: 'a1',
+      propostoPorId: 'u-aluno',
+      novoInicio: NOVO_INICIO,
+      novoFim: NOVO_FIM,
+      aceita: null,
+      criadoEm: AGORA,
+      propostoPor: { id: 'u-aluno', nome: 'Caio' },
+    };
+    const comProposta = (alteracoes: Partial<AulaDetalhe> = {}) =>
+      criarDetalhe({ status: 'CONFIRMADA', remarcacoes: [pendente], ...alteracoes });
+
+    it('professor aceita: aplica o novo horário, recusa pedidos sobrepostos e avisa o aluno', async () => {
+      const { servico, repositorio, agenda, notificacoes, transacao } = criarServico(comProposta());
+      const disputando = { ...resumo, id: 'a2', aluno: { id: 'u-outro', nome: 'Duda' } };
+      repositorio.listarPedidosSobrepostos.mockResolvedValue([disputando]);
+
+      await servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true);
+
+      expect(agenda.estaLivre).toHaveBeenCalledWith('p1', NOVO_INICIO, NOVO_FIM, 'a1');
+      expect(repositorio.bloquearAgendaDoProfessor).toHaveBeenCalledWith(tx, 'p1');
+      expect(repositorio.existeConflito).toHaveBeenCalledWith(
+        tx,
+        'p1',
+        { inicio: NOVO_INICIO, fim: NOVO_FIM },
+        'a1',
+      );
+      expect(repositorio.aplicarRemarcacao).toHaveBeenCalledWith(tx, {
+        aulaId: 'a1',
+        remarcacaoId: 'r1',
+        de: 'CONFIRMADA',
+        novoInicio: NOVO_INICIO,
+        novoFim: NOVO_FIM,
+        autorId: 'u-prof',
+        motivo: 'Remarcada de 09/11/2026 às 09:00 para 10/11/2026 às 14:00',
+      });
+      expect(repositorio.listarPedidosSobrepostos).toHaveBeenCalledWith(
+        tx,
+        'p1',
+        { inicio: NOVO_INICIO, fim: NOVO_FIM },
+        ['a1'],
+      );
+      expect(repositorio.transicionar).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ aulaId: 'a2', de: 'SOLICITADA', para: 'RECUSADA' }),
+      );
+      expect(notificacoes.notificar).toHaveBeenCalledWith(tx, {
+        usuarioId: 'u-aluno',
+        aulaId: 'a1',
+        tipo: 'REMARCACAO',
+        mensagem:
+          'Ana aceitou a remarcação. A aula de Matemática passou de 09/11/2026 às 09:00 para 10/11/2026 às 14:00.',
+      });
+      // Bloqueio, conferência e gravação acontecem todos na mesma transação.
+      expect(transacao).toHaveBeenCalledTimes(1);
+    });
+
+    it('recusa: encerra a proposta, mantém a aula e avisa quem propôs', async () => {
+      const { servico, repositorio, notificacoes } = criarServico(comProposta());
+
+      await servico.responderRemarcacao(professorUsuario, 'a1', 'r1', false);
+
+      expect(repositorio.recusarRemarcacao).toHaveBeenCalledWith(tx, 'r1');
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+      expect(repositorio.transicionar).not.toHaveBeenCalled();
+      expect(notificacoes.notificar).toHaveBeenCalledWith(tx, {
+        usuarioId: 'u-aluno',
+        aulaId: 'a1',
+        tipo: 'REMARCACAO',
+        mensagem:
+          'Ana recusou a proposta de remarcar a aula de Matemática para 10/11/2026 às 14:00. A aula continua em 09/11/2026 às 09:00.',
+      });
+    });
+
+    it('quem propôs não responde à própria proposta', async () => {
+      const { servico, repositorio } = criarServico(comProposta());
+
+      const erro = await capturarErro(servico.responderRemarcacao(aluno, 'a1', 'r1', true));
+
+      expect(erro).toBeInstanceOf(ErroProibido);
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+    });
+
+    it('responde 404 para proposta inexistente e 409 para proposta já respondida', async () => {
+      const semProposta = criarServico(comProposta());
+      const naoExiste = await capturarErro(
+        semProposta.servico.responderRemarcacao(professorUsuario, 'a1', 'r9', true),
+      );
+      expect(naoExiste).toBeInstanceOf(ErroNaoEncontrado);
+
+      const respondida = criarServico(
+        comProposta({ remarcacoes: [{ ...pendente, aceita: false }] }),
+      );
+      const erro = await capturarErro(
+        respondida.servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true),
+      );
+      expect(erro).toBeInstanceOf(ErroConflito);
+      expect(erro.codigo).toBe('REMARCACAO_JA_RESPONDIDA');
+    });
+
+    it('recusa com 409 quando outra resposta chegou antes', async () => {
+      const { servico, repositorio, notificacoes } = criarServico(comProposta());
+      repositorio.recusarRemarcacao.mockResolvedValue(false);
+
+      const erro = await capturarErro(
+        servico.responderRemarcacao(professorUsuario, 'a1', 'r1', false),
+      );
+
+      expect(erro).toBeInstanceOf(ErroConflito);
+      expect(erro.codigo).toBe('REMARCACAO_JA_RESPONDIDA');
+      expect(notificacoes.notificar).not.toHaveBeenCalled();
+    });
+
+    it('não responde proposta de aula cancelada', async () => {
+      const { servico, repositorio } = criarServico(comProposta({ status: 'CANCELADA' }));
+
+      const erro = await capturarErro(
+        servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true),
+      );
+
+      expect(erro).toBeInstanceOf(ErroRegraNegocio);
+      expect(erro.codigo).toBe('TRANSICAO_INVALIDA');
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+    });
+
+    it('no aceite, recusa horário proposto que já passou ou que deixou de estar livre', async () => {
+      const passado = criarServico(
+        comProposta({
+          remarcacoes: [{ ...pendente, novoInicio: criarDataBrasilia(2026, 11, 6, 8) }],
+        }),
+      );
+      const erroPassado = await capturarErro(
+        passado.servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true),
+      );
+      expect(erroPassado).toBeInstanceOf(ErroRegraNegocio);
+      expect(erroPassado.codigo).toBe('AULA_NO_PASSADO');
+
+      const ocupado = criarServico(comProposta());
+      ocupado.agenda.estaLivre.mockResolvedValue(false);
+      const erroOcupado = await capturarErro(
+        ocupado.servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true),
+      );
+      expect(erroOcupado).toBeInstanceOf(ErroConflito);
+      expect(erroOcupado.codigo).toBe('HORARIO_INDISPONIVEL');
+      expect(ocupado.repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+    });
+
+    it('não aplica a remarcação se outra aula confirmou o novo horário na mesma hora', async () => {
+      const { servico, repositorio, notificacoes } = criarServico(comProposta());
+      repositorio.existeConflito.mockResolvedValue(true);
+
+      const erro = await capturarErro(
+        servico.responderRemarcacao(professorUsuario, 'a1', 'r1', true),
+      );
+
+      expect(erro).toBeInstanceOf(ErroConflito);
+      expect(erro.codigo).toBe('CONFLITO_DE_HORARIO');
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+      expect(notificacoes.notificar).not.toHaveBeenCalled();
+    });
+
+    it('nega a quem não participa da aula com 403', async () => {
+      const { servico, repositorio } = criarServico(comProposta());
+
+      const erro = await capturarErro(
+        servico.responderRemarcacao({ id: 'outro', perfil: 'ALUNO' }, 'a1', 'r1', true),
+      );
+
+      expect(erro).toBeInstanceOf(ErroProibido);
+      expect(repositorio.aplicarRemarcacao).not.toHaveBeenCalled();
+    });
+  });
+
   describe('listarIntervalosOcupados', () => {
     it('delega ao repositorio para alimentar a agenda', async () => {
       const { servico, repositorio } = criarServico();
@@ -814,7 +1161,18 @@ describe('AulasService', () => {
       expect(await servico.listarIntervalosOcupados('p1', AGORA, FIM)).toEqual([
         { inicio: INICIO, fim: FIM },
       ]);
-      expect(repositorio.listarIntervalosOcupados).toHaveBeenCalledWith('p1', AGORA, FIM);
+      expect(repositorio.listarIntervalosOcupados).toHaveBeenCalledWith(
+        'p1',
+        AGORA,
+        FIM,
+        undefined,
+      );
+    });
+
+    it('repassa a aula que deve ficar fora da conta na remarcação (RF15)', async () => {
+      const { servico, repositorio } = criarServico();
+      await servico.listarIntervalosOcupados('p1', AGORA, FIM, 'a1');
+      expect(repositorio.listarIntervalosOcupados).toHaveBeenCalledWith('p1', AGORA, FIM, 'a1');
     });
   });
 });

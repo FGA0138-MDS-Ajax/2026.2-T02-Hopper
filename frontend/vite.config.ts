@@ -1,14 +1,35 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { API_HOMOLOGACAO } from './api-homologacao.mjs';
+
+// Sem VITE_PROXY_TARGET, as chamadas /api vão para a API compartilhada de homologação.
+// O scripts/dev.mjs define VITE_PROXY_TARGET com a API local quando existe backend/.env.
+const destinoDaApi = process.env.VITE_PROXY_TARGET || API_HOMOLOGACAO;
+
+/** Avisa no terminal do Vite quando o front-end de desenvolvimento usa a API compartilhada. */
+function avisarApiCompartilhada(): Plugin {
+  return {
+    name: 'aulacerta:aviso-api-compartilhada',
+    apply: 'serve',
+    configureServer(server) {
+      if (destinoDaApi !== API_HOMOLOGACAO) return;
+      server.config.logger.warn(
+        `\n⚠️  /api aponta para a API COMPARTILHADA de homologação (${API_HOMOLOGACAO}).\n` +
+          '   O que você criar aqui fica visível para toda a equipe. Para usar a API local,\n' +
+          '   crie backend/.env (veja backend/.env.example) e rode npm run dev na raiz.\n',
+      );
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), avisarApiCompartilhada()],
   server: {
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.VITE_PROXY_TARGET || 'https://aulacerta-api.onrender.com',
+        target: destinoDaApi,
         changeOrigin: true,
       },
     },

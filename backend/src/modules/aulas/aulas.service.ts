@@ -22,8 +22,13 @@ import type {
   AulasRepositorio,
   FiltroAulasVencidas,
   FiltroListagemAulas,
+  RemarcacaoDados,
 } from './aulas.repository';
-import type { EntradaCriarAula, EntradaListarAulas } from './aulas.schemas';
+import type {
+  EntradaCriarAula,
+  EntradaListarAulas,
+  EntradaProporRemarcacao,
+} from './aulas.schemas';
 
 export interface ServicoDeUsuariosParaAulas {
   obterProfessorParaAula(professorId: string): Promise<ProfessorParaAula>;
@@ -32,7 +37,7 @@ export interface ServicoDeUsuariosParaAulas {
 }
 
 export interface ServicoDeAgendaParaAulas {
-  estaLivre(professorId: string, inicio: Date, fim: Date): Promise<boolean>;
+  estaLivre(professorId: string, inicio: Date, fim: Date, ignorarAulaId?: string): Promise<boolean>;
 }
 
 export interface ServicoDeNotificacoesParaAulas {
@@ -260,6 +265,169 @@ export class AulasService {
     return this.obterDetalhe(professor, aula.id);
   }
 
+  /**
+   * RF15: o aluno ou o professor propõe um novo horário para uma aula já combinada. A aula continua
+   * no horário atual até a outra parte responder; só pode haver uma proposta pendente por vez.
+   */
+  async proporRemarcacao(
+    usuario: UsuarioAutenticado,
+    aulaId: string,
+    entrada: EntradaProporRemarcacao,
+  ): Promise<RemarcacaoDados> {
+    const aula = await this.carregarAula(aulaId);
+    const papel = this.exigirParticipante(aula, usuario);
+    validarTransicao(aula.status, 'REMARCADA', papel);
+    const agora = this.agora().getTime();
+    if (aula.inicio.getTime() <= agora) {
+      throw new ErroRegraNegocio('A aula já começou e não pode ser remarcada', 'AULA_NO_PASSADO');
+    }
+    const { novoInicio, novoFim } = entrada;
+    if (novoInicio.getTime() <= agora) {
+      throw new ErroRegraNegocio('O novo horário deve ser no futuro', 'AULA_NO_PASSADO');
+    }
+    if (
+      novoInicio.getTime() === aula.inicio.getTime() &&
+      novoFim.getTime() === aula.fim.getTime()
+    ) {
+      throw new ErroRegraNegocio('O novo horário é igual ao atual', 'HORARIO_IGUAL');
+    }
+    await this.exigirHorarioLivre(aula, novoInicio, novoFim);
+
+    return this.deps.transacao(async (tx) => {
+      // A fila da agenda do professor também impede duas propostas simultâneas para a mesma aula.
+      await this.deps.repositorio.bloquearAgendaDoProfessor(tx, aula.professor.id);
+      const pendentes = await this.deps.repositorio.listarRemarcacoesPendentes(tx, aula.id);
+      for (const pendente of pendentes) {
+        // Uma proposta cujo horário já passou não pode mais ser aceita: é encerrada para não
+        // impedir uma nova.
+        if (pendente.novoInicio.getTime() <= agora) {
+          await this.deps.repositorio.recusarRemarcacao(tx, pendente.id);
+          continue;
+        }
+        throw new ErroConflito(
+          'Já existe uma proposta de remarcação aguardando resposta',
+          'REMARCACAO_PENDENTE',
+        );
+      }
+      const remarcacao = await this.deps.repositorio.criarRemarcacao(tx, {
+        aulaId: aula.id,
+        propostoPorId: usuario.id,
+        novoInicio,
+        novoFim,
+      });
+      const { autorNome, outroUsuarioId } = this.partes(aula, papel);
+      await this.deps.notificacoes.notificar(tx, {
+        usuarioId: outroUsuarioId,
+        aulaId: aula.id,
+        tipo: 'REMARCACAO',
+        mensagem: `${autorNome} propôs remarcar a aula de ${aula.materia.nome} de ${formatarDataHoraBrasilia(aula.inicio)} para ${formatarDataHoraBrasilia(novoInicio)}.`,
+      });
+      return remarcacao;
+    });
+  }
+
+  /**
+   * RF15: a outra parte aceita ou recusa a proposta. No aceite, a aula passa para o novo horário
+   * com o status REMARCADA, o horário antigo fica livre e os pedidos pendentes que disputavam o
+   * novo horário são recusados (RF12). Na recusa, a aula continua como estava.
+   */
+  async responderRemarcacao(
+    usuario: UsuarioAutenticado,
+    aulaId: string,
+    remarcacaoId: string,
+    aceita: boolean,
+  ): Promise<AulaComContato> {
+    const aula = await this.carregarAula(aulaId);
+    const papel = this.exigirParticipante(aula, usuario);
+    const proposta = aula.remarcacoes.find((item) => item.id === remarcacaoId);
+    if (!proposta) {
+      throw new ErroNaoEncontrado(
+        'Proposta de remarcação não encontrada',
+        'REMARCACAO_NAO_ENCONTRADA',
+      );
+    }
+    if (proposta.aceita !== null) {
+      throw new ErroConflito('Esta proposta já foi respondida', 'REMARCACAO_JA_RESPONDIDA');
+    }
+    if (proposta.propostoPorId === usuario.id) {
+      throw new ErroProibido('Somente a outra parte pode responder à proposta de remarcação');
+    }
+    validarTransicao(aula.status, 'REMARCADA', papel);
+    const { autorNome, outroUsuarioId } = this.partes(aula, papel);
+    const horarioAtual = formatarDataHoraBrasilia(aula.inicio);
+    const novoHorario = formatarDataHoraBrasilia(proposta.novoInicio);
+
+    if (!aceita) {
+      await this.deps.transacao(async (tx) => {
+        if (!(await this.deps.repositorio.recusarRemarcacao(tx, proposta.id))) {
+          throw new ErroConflito('Esta proposta já foi respondida', 'REMARCACAO_JA_RESPONDIDA');
+        }
+        await this.deps.notificacoes.notificar(tx, {
+          usuarioId: outroUsuarioId,
+          aulaId: aula.id,
+          tipo: 'REMARCACAO',
+          mensagem: `${autorNome} recusou a proposta de remarcar a aula de ${aula.materia.nome} para ${novoHorario}. A aula continua em ${horarioAtual}.`,
+        });
+      });
+      return this.obterDetalhe(usuario, aula.id);
+    }
+
+    if (proposta.novoInicio.getTime() <= this.agora().getTime()) {
+      throw new ErroRegraNegocio('O horário proposto já passou', 'AULA_NO_PASSADO');
+    }
+    await this.exigirHorarioLivre(aula, proposta.novoInicio, proposta.novoFim);
+    const novoIntervalo = { inicio: proposta.novoInicio, fim: proposta.novoFim };
+    await this.deps.transacao(async (tx) => {
+      // Mesma fila do aceite: o novo horário não pode ser ocupado por outra operação ao mesmo tempo.
+      await this.deps.repositorio.bloquearAgendaDoProfessor(tx, aula.professor.id);
+      if (
+        await this.deps.repositorio.existeConflito(tx, aula.professor.id, novoIntervalo, aula.id)
+      ) {
+        throw new ErroConflito(
+          'Já existe uma aula confirmada neste horário',
+          'CONFLITO_DE_HORARIO',
+        );
+      }
+      await this.deps.repositorio.aplicarRemarcacao(tx, {
+        aulaId: aula.id,
+        remarcacaoId: proposta.id,
+        de: aula.status,
+        novoInicio: proposta.novoInicio,
+        novoFim: proposta.novoFim,
+        autorId: usuario.id,
+        motivo: `Remarcada de ${horarioAtual} para ${novoHorario}`,
+      });
+      const professor: UsuarioAutenticado = { id: aula.professor.usuarioId, perfil: 'PROFESSOR' };
+      await this.recusarPedidosSobrepostos(tx, professor, { ...aula, ...novoIntervalo }, [aula.id]);
+      await this.deps.notificacoes.notificar(tx, {
+        usuarioId: outroUsuarioId,
+        aulaId: aula.id,
+        tipo: 'REMARCACAO',
+        mensagem: `${autorNome} aceitou a remarcação. A aula de ${aula.materia.nome} passou de ${horarioAtual} para ${novoHorario}.`,
+      });
+    });
+    return this.obterDetalhe(usuario, aula.id);
+  }
+
+  private async exigirHorarioLivre(aula: AulaDetalhe, inicio: Date, fim: Date): Promise<void> {
+    if (!(await this.deps.agenda.estaLivre(aula.professor.id, inicio, fim, aula.id))) {
+      throw new ErroConflito(
+        'O novo horário não está disponível na agenda do professor',
+        'HORARIO_INDISPONIVEL',
+      );
+    }
+  }
+
+  /** Nome de quem age (pelo papel na aula) e o usuário que deve ser avisado. */
+  private partes(
+    aula: AulaDetalhe,
+    papel: PapelNaAula,
+  ): { autorNome: string; outroUsuarioId: string } {
+    return papel === 'ALUNO'
+      ? { autorNome: aula.aluno.nome, outroUsuarioId: aula.professor.usuarioId }
+      : { autorNome: aula.professor.nome, outroUsuarioId: aula.aluno.id };
+  }
+
   /** A aula escolhida e, se pedido, os demais pedidos pendentes da série (sempre incluindo a escolhida). */
   private async aulasParaConfirmar(aula: AulaDetalhe, serie: boolean): Promise<AulaResumo[]> {
     if (!serie || !aula.serieId) return [aula];
@@ -296,8 +464,13 @@ export class AulasService {
     }
   }
 
-  listarIntervalosOcupados(professorId: string, de: Date, ate: Date): Promise<Intervalo[]> {
-    return this.deps.repositorio.listarIntervalosOcupados(professorId, de, ate);
+  listarIntervalosOcupados(
+    professorId: string,
+    de: Date,
+    ate: Date,
+    ignorarAulaId?: string,
+  ): Promise<Intervalo[]> {
+    return this.deps.repositorio.listarIntervalosOcupados(professorId, de, ate, ignorarAulaId);
   }
 
   private montarOcorrencias(entrada: EntradaCriarAula): Intervalo[] {
