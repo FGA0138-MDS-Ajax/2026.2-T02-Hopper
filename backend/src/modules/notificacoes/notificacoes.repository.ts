@@ -51,6 +51,11 @@ export interface NotificacoesRepositorio {
   listarAulasProximas(usuarioId: string, de: Date, ate: Date): Promise<AulaParaLembrete[]>;
   /** Cria os lembretes ignorando os que já existem (mesma chaveUnica). Devolve quantos criou. */
   criarLembretes(dados: NovaNotificacao[]): Promise<number>;
+  /**
+   * Marca como lidos os lembretes não lidos do usuário cuja chave não está em `chavesValidas`:
+   * aula cancelada, movida para outro horário ou que já começou (DEF-C06-01). Devolve quantos marcou.
+   */
+  descartarLembretesObsoletos(usuarioId: string, chavesValidas: string[]): Promise<number>;
 }
 
 const selecaoNotificacao = {
@@ -128,6 +133,14 @@ export class NotificacoesRepositorioPrisma implements NotificacoesRepositorio {
   async criarLembretes(dados: NovaNotificacao[]): Promise<number> {
     if (dados.length === 0) return 0;
     const resultado = await prisma.notificacao.createMany({ data: dados, skipDuplicates: true });
+    return resultado.count;
+  }
+
+  async descartarLembretesObsoletos(usuarioId: string, chavesValidas: string[]): Promise<number> {
+    const resultado = await prisma.notificacao.updateMany({
+      where: { usuarioId, tipo: 'LEMBRETE', lida: false, chaveUnica: { notIn: chavesValidas } },
+      data: { lida: true },
+    });
     return resultado.count;
   }
 }

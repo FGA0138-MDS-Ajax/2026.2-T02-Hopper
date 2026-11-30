@@ -80,6 +80,8 @@ export class NotificacoesService {
    * RF19: cria, sob demanda (sem cron), o lembrete das aulas confirmadas ou remarcadas do usuário
    * que começam nas próximas 24 h. A chaveUnica leva o horário de início: consultas repetidas não
    * duplicam o aviso, e uma aula remarcada gera um lembrete novo para o novo horário.
+   * Os lembretes não lidos que deixaram de valer (aula cancelada, movida ou que já começou) são
+   * marcados como lidos, para não continuarem em destaque com o horário antigo (DEF-C06-01).
    */
   private async gerarLembretes(usuarioId: string): Promise<void> {
     const agora = this.agora();
@@ -88,17 +90,20 @@ export class NotificacoesService {
       agora,
       somarMinutos(agora, MINUTOS_EM_24_HORAS),
     );
-    await this.deps.repositorio.criarLembretes(
-      aulas.map((aula) => {
-        const outraParte = aula.alunoId === usuarioId ? aula.professorNome : aula.alunoNome;
-        return {
-          usuarioId,
-          aulaId: aula.id,
-          tipo: 'LEMBRETE' as const,
-          mensagem: `Lembrete: aula de ${aula.materiaNome} com ${outraParte} em ${formatarDataHoraBrasilia(aula.inicio)}.`,
-          chaveUnica: `lembrete:${aula.id}:${usuarioId}:${aula.inicio.getTime()}`,
-        };
-      }),
+    const lembretes = aulas.map((aula) => {
+      const outraParte = aula.alunoId === usuarioId ? aula.professorNome : aula.alunoNome;
+      return {
+        usuarioId,
+        aulaId: aula.id,
+        tipo: 'LEMBRETE' as const,
+        mensagem: `Lembrete: aula de ${aula.materiaNome} com ${outraParte} em ${formatarDataHoraBrasilia(aula.inicio)}.`,
+        chaveUnica: `lembrete:${aula.id}:${usuarioId}:${aula.inicio.getTime()}`,
+      };
+    });
+    await this.deps.repositorio.criarLembretes(lembretes);
+    await this.deps.repositorio.descartarLembretesObsoletos(
+      usuarioId,
+      lembretes.map((lembrete) => lembrete.chaveUnica),
     );
   }
 
