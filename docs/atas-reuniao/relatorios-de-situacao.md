@@ -110,6 +110,7 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
 - **Versão final:** a `developer` foi integrada à `main` pelo PR #58; a correção do DEF-C06-01 segue para a `main` pelo PR #60.
 
 ### Testes e qualidade
+- **Validação pelo P.O.:** em 29/11/2026, Pedro França validou no site publicado os critérios de aceite das histórias das Sprints 3, 4 e 5.
 - **Teste manual:** em 29/11/2026, das 17h14 às 20h18, Juliana Pereira executou à mão os 14 casos do roteiro no site publicado (`developer`, commit `5e346a6`), como aluno e como professor. Resultado: 14 de 14 aprovados, com 1 defeito de severidade baixa, o [DEF-C06-01](../qualidade/c06-acompanhamento.md#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar), e parecer "aprovado com ressalvas". As capturas e o roteiro preenchido estão na [página do teste manual](../assets/qualidade/teste-manual/2026-11-29/index.html).
 - **Correção e reteste do DEF-C06-01:** o defeito foi corrigido no PR #59, com 3 testes unitários e 3 de integração novos, e retestado no site publicado às 21h22, com o mesmo fluxo do CT09. O lembrete antigo saiu do destaque para o aluno e para o professor.
 - **Execução final:** 29/11/2026, às 21h20, na `developer` (commit `2be38a5`), o mesmo código publicado no Render. Foram 519 de 519 testes aprovados: 182 unitários do back-end, 101 de integração, 222 do front-end e 14 de sistema. O banco de teste foi um PostgreSQL temporário, apagado no fim; o banco do site não foi alterado.
@@ -133,6 +134,7 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
 
 ### Pendências para a Apresentação Final (30/11/2026)
 1. Merge do PR #60 na `main`, depois da aprovação do QA.
-2. Validação dos critérios de aceite pelo P.O. na apresentação.
+
+Os critérios de aceite das histórias das Sprints 3, 4 e 5 foram validados pelo P.O. (Pedro França) no site publicado em 29/11/2026.
 
 Os Documentos de Visão e de Arquitetura foram atualizados para a versão 1.3 em 29/11/2026, com as execuções da Sprint 5 (Quadro 22), o teste manual, as métricas e os PDFs conforme ABNT (Issues `#35` e `#37`): [Documento de Visão 1.3](../documento-de-visao/v1-3.md) e [Documento de Arquitetura 1.3](../documento-de-arquitetura/v1-3.md).
