@@ -84,6 +84,49 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 4 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 3 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11 |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT08, CT09 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT08 | Proposta do aluno para 02/12: a aula continuou "Confirmada", com "Proposta de novo horário enviada" e sem botão para o autor aceitar; com o aceite da professora, passou a "Remarcada" em 02/12, o horário antigo voltou a ficar livre, o novo ficou ocupado e o aluno foi avisado. A proposta da professora para 04/12, recusada pelo aluno, manteve a aula em 02/12 e deixou 04/12 livre | ✅ | [CT08-1-propostaaluno](../assets/qualidade/teste-manual/2026-11-29/CT08-1-propostaaluno.png), [CT08-2-aceite](../assets/qualidade/teste-manual/2026-11-29/CT08-2-aceite.png), [CT08-3-horarioantigolivre](../assets/qualidade/teste-manual/2026-11-29/CT08-3-horarioantigolivre.png), [CT08-4-propostaprofessor](../assets/qualidade/teste-manual/2026-11-29/CT08-4-propostaprofessor.png), [CT08-5-recusaproposta](../assets/qualidade/teste-manual/2026-11-29/CT08-5-recusaproposta.png), [CT08-6-novohorarioocupado](../assets/qualidade/teste-manual/2026-11-29/CT08-6-novohorarioocupado.png), [CT08-7-horariopropostolivre](../assets/qualidade/teste-manual/2026-11-29/CT08-7-horariopropostolivre.png), [CT08-8-notificacaoaluno](../assets/qualidade/teste-manual/2026-11-29/CT08-8-notificacaoaluno.png) |
+| CT09 | Sem motivo, apareceu "Informe o motivo do cancelamento (mínimo de 3 caracteres)." e a aula continuou; com motivo, "Aula com Maria Santos cancelada. O horário foi liberado e o professor foi avisado."; o horário voltou aos livres, a professora recebeu o aviso com o motivo e o Histórico mostra "Cancelada". Nesta execução foi encontrado o [DEF-C06-01](c06-acompanhamento.md#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar) | ✅ | [CT09-1-semmotivo](../assets/qualidade/teste-manual/2026-11-29/CT09-1-semmotivo.png), [CT09-2-cancelada](../assets/qualidade/teste-manual/2026-11-29/CT09-2-cancelada.png), [CT09-3-horariolivre](../assets/qualidade/teste-manual/2026-11-29/CT09-3-horariolivre.png), [CT09-4-notificacaoprofessor](../assets/qualidade/teste-manual/2026-11-29/CT09-4-notificacaoprofessor.png), [CT09-5-proximasprofessor](../assets/qualidade/teste-manual/2026-11-29/CT09-5-proximasprofessor.png), [CT09-6-historicoprofessor](../assets/qualidade/teste-manual/2026-11-29/CT09-6-historicoprofessor.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 2 casos executados, 2 aprovados.
+
 ### Execução 2 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |

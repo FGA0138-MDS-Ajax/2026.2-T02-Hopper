@@ -83,6 +83,51 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 5 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Nesta execução entraram os testes do DEF-C06-01: 3 unitários e 3 de integração (depois da remarcação, só o lembrete do novo horário fica em destaque; depois do cancelamento, o lembrete sai do destaque para o aluno e para o professor; o lembrete de outra aula que continua valendo não é descartado). Os 3 de integração falham sem a correção e passam com ela.
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 4 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11 |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT10, RF19 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT10 | O Histórico mostrou as aulas confirmada, recusada, remarcada e cancelada; os filtros de status e de período mostraram só as aulas certas; o detalhe mostrou a linha do tempo. O status "Realizada" não pôde ser conferido à mão, porque nenhuma aula confirmada tinha terminado, e segue coberto pelos testes automatizados (CT10.7) | ✅ | [CT10-1-confirmada](../assets/qualidade/teste-manual/2026-11-29/CT10-1-confirmada.png), [CT10-2-recusada](../assets/qualidade/teste-manual/2026-11-29/CT10-2-recusada.png), [CT10-3-remarcada](../assets/qualidade/teste-manual/2026-11-29/CT10-3-remarcada.png), [CT10-4-cancelada](../assets/qualidade/teste-manual/2026-11-29/CT10-4-cancelada.png), [CT10-5-todos](../assets/qualidade/teste-manual/2026-11-29/CT10-5-todos.png), [CT10-6-datas](../assets/qualidade/teste-manual/2026-11-29/CT10-6-datas.png), [CT10-7-linhadotempo](../assets/qualidade/teste-manual/2026-11-29/CT10-7-linhadotempo.png) |
+| RF19 | O quadro "Lembretes das próximas 24 h" mostrou a aula de 30/11 às 8h e sumiu ao marcar como lido; a professora recebeu o mesmo lembrete, uma única vez | ✅ | [RF19-1-lembrete](../assets/qualidade/teste-manual/2026-11-29/RF19-1-lembrete.png), [RF19-2-notificacao](../assets/qualidade/teste-manual/2026-11-29/RF19-2-notificacao.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 2 casos executados, 2 aprovados.
+
 ### Execução 3 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |
@@ -171,9 +216,31 @@ Evidências: o [relatório de testes](../assets/qualidade/relatorio-de-testes/in
 
 | ID | Caso | Descrição | Severidade | Issue | Situação |
 |---|---|---|---|---|---|
-| — | — | Nenhum defeito encontrado | — | — | — |
+| [DEF-C06-01](#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar) | CT09 (manual), RF19 | O lembrete do horário antigo continua no quadro "Lembretes das próximas 24 h" depois de remarcar ou cancelar a aula | Baixo | PR #59 | Corrigido |
 
 **Situações:** Aberto · Em correção · Em reteste · Corrigido
+
+### DEF-C06-01 — Lembrete do horário antigo continua depois de remarcar ou cancelar
+
+| Campo | Valor |
+|---|---|
+| Caso | CT09, na execução manual; afeta o RF19 (CT10.5 e CT10.6) |
+| Encontrado em | Execução 4 (29/11/2026), manual, por Juliana Pereira |
+| Esperado | Depois que a aula é remarcada ou cancelada, o lembrete do horário antigo deixa de aparecer em "Lembretes das próximas 24 h" |
+| Observado | A aula de 30/11/2026 às 9h foi remarcada para 02/12 e depois cancelada, mas o quadro continuou mostrando "Lembrete: aula de Matemática com Maria Santos em 30/11/2026 às 09:00." ([captura](../assets/qualidade/teste-manual/2026-11-29/CT09-2-cancelada.png)) |
+| Severidade | Baixo (não impede o uso: a aula aparece com o status e o horário certos em Próximas e no Histórico, e o lembrete pode ser marcado como lido) |
+| Issue | — |
+
+**Correção**
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / PR | `fix/lembretes-obsoletos` · [PR #59](https://github.com/FGA0138-MDS-Ajax/2026.2-T02-Hopper/pull/59) → `developer` |
+| Causa | O lembrete é criado uma vez por aula e horário de início. Na remarcação, nascia um lembrete para o novo horário, mas o antigo, ainda não lido, continuava; no cancelamento, nada descartava o lembrete que já existia. O CT10.6 conferia que a aula movida ganha um lembrete novo, mas não que o antigo some |
+| Alteração | Ao listar as notificações, o serviço marca como lidos os lembretes não lidos que não correspondem mais a uma aula confirmada ou remarcada nas próximas 24 h (aula cancelada, movida ou que já começou). Entraram 3 testes unitários e 3 de integração; os de integração falham sem a correção |
+| Reteste | 1) Execução 5 (29/11/2026, 21h20), automatizada, na `developer` (`2be38a5`): 519 de 519, com os testes novos do defeito. 2) No site publicado, já com a API em `2be38a5` (29/11/2026, 21h22), pelo mesmo fluxo do CT09: aula confirmada com o lembrete em destaque; depois da remarcação, só o lembrete do novo horário; depois do cancelamento, nenhum lembrete da aula em destaque para o aluno nem para o professor. Aprovado |
+
 
 <!--
 ### DEF-C06-nn — Título do defeito
@@ -213,7 +280,7 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 
 **Situação:** ✅ Aprovado
 
-RF17, RF18 e RF19, além do aviso de aula realizada (RF13), estão comprovados por testes de integração e de sistema, sem defeitos. O resultado foi confirmado na execução final, feita na `developer` (commit `5e346a6`), com o mesmo código publicado no Render.
+RF17, RF18 e RF19, além do aviso de aula realizada (RF13), estão comprovados por testes de integração e de sistema, sem defeitos. O resultado foi confirmado na execução final, feita na `developer` (commit `5e346a6`), com o mesmo código publicado no Render, e no teste manual de 29/11/2026, no site publicado. O teste manual encontrou o [DEF-C06-01](#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar), de severidade baixa (depois de remarcar ou cancelar, o lembrete do horário antigo continuava no quadro de lembretes), corrigido no PR #59 e retestado na execução final de 21h20 e no site publicado.
 
 ## 8. Contribuições
 

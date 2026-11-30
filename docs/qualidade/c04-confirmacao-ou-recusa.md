@@ -86,6 +86,50 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 5 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 4 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11 |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT05, CT06, CT07 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT05 | O Aluno B pediu o mesmo horário; quando a professora aceitou o pedido do Aluno A, o do B passou sozinho a "Recusada", com o motivo "O horário foi preenchido por outra aula", e as 9h saíram dos horários livres | ✅ | [CT05-1-pedidoalunob](../assets/qualidade/teste-manual/2026-11-29/CT05-1-pedidoalunob.png), [CT05-2-aceite](../assets/qualidade/teste-manual/2026-11-29/CT05-2-aceite.png), [CT05-3-recusaautomatica](../assets/qualidade/teste-manual/2026-11-29/CT05-3-recusaautomatica.png), [CT05-4-notificacaoalunob](../assets/qualidade/teste-manual/2026-11-29/CT05-4-notificacaoalunob.png), [CT05-5-horarioindisponivel](../assets/qualidade/teste-manual/2026-11-29/CT05-5-horarioindisponivel.png) |
+| CT06 | Aula "Confirmada"; o horário saiu dos livres; o aluno recebeu "Maria Santos confirmou a sua aula de Matemática em 30/11/2026 às 09:00." e passou a ver o contato da professora | ✅ | [CT06-1-aceite](../assets/qualidade/teste-manual/2026-11-29/CT06-1-aceite.png), [CT06-2-horariosumiu](../assets/qualidade/teste-manual/2026-11-29/CT06-2-horariosumiu.png), [CT06-3-avisoconfirmacao](../assets/qualidade/teste-manual/2026-11-29/CT06-3-avisoconfirmacao.png), [CT06-4-aulaconfirmada](../assets/qualidade/teste-manual/2026-11-29/CT06-4-aulaconfirmada.png) |
+| CT07 | Recusa com o motivo "Neste dia não consigo comparecer"; o horário das 10h continuou livre e a aluna recebeu o aviso com o motivo | ✅ | [CT07-1-recusa](../assets/qualidade/teste-manual/2026-11-29/CT07-1-recusa.png), [CT07-2-notificacaoaluno](../assets/qualidade/teste-manual/2026-11-29/CT07-2-notificacaoaluno.png), [CT07-3-horariolivre](../assets/qualidade/teste-manual/2026-11-29/CT07-3-horariolivre.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 3 casos executados, 3 aprovados.
+
 ### Execução 3 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |

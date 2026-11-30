@@ -64,6 +64,49 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 6 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 5 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11; o CT12 foi feito no Edge, no modo de dispositivo |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT12, CT14 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT12 | No Edge, no modo de dispositivo em 360 px: página inicial, busca, perfil do professor, Entrar e Cadastrar (como visitante) e Minhas aulas, Notificações, Meu perfil e Solicitar aula (como aluno), todas sem rolagem lateral, com botões, textos e paginação dentro da tela | ✅ | [CT12-1-paginainicial](../assets/qualidade/teste-manual/2026-11-29/CT12-1-paginainicial.png), [CT12-2-buscaprofessor](../assets/qualidade/teste-manual/2026-11-29/CT12-2-buscaprofessor.png), [CT12-3-perfilprofessor](../assets/qualidade/teste-manual/2026-11-29/CT12-3-perfilprofessor.png), [CT12-4-entrar](../assets/qualidade/teste-manual/2026-11-29/CT12-4-entrar.png), [CT12-5-cadastrar](../assets/qualidade/teste-manual/2026-11-29/CT12-5-cadastrar.png), [CT12-6-minhasaulas](../assets/qualidade/teste-manual/2026-11-29/CT12-6-minhasaulas.png), [CT12-7-notificacoes](../assets/qualidade/teste-manual/2026-11-29/CT12-7-notificacoes.png), [CT12-8-meuperfil](../assets/qualidade/teste-manual/2026-11-29/CT12-8-meuperfil.png), [CT12-9-solicitaraula](../assets/qualidade/teste-manual/2026-11-29/CT12-9-solicitaraula.png) |
+| CT14 | Sem o consentimento, a conta não foi criada; o perfil público mostra nome, matéria, valor e horários, sem e-mail nem telefone; o contato da professora só apareceu depois da confirmação, e numa aula recusada ele não fica disponível | ✅ | [CT14-1-semconsentimento](../assets/qualidade/teste-manual/2026-11-29/CT14-1-semconsentimento.png), [CT14-2-visitante](../assets/qualidade/teste-manual/2026-11-29/CT14-2-visitante.png), [CT14-3-antesconfirmacao](../assets/qualidade/teste-manual/2026-11-29/CT14-3-antesconfirmacao.png), [CT14-4-depoisconfirmacao](../assets/qualidade/teste-manual/2026-11-29/CT14-4-depoisconfirmacao.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 2 casos executados, 2 aprovados.
+
 ### Execução 4 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |

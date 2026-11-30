@@ -77,6 +77,48 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 5 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 4 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11 |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT03 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT03 | Perfil salvo com os cinco itens marcados; grade de domingo, segunda, terça, quarta e sexta salva com "Grade salva. Os novos horários já aparecem para os alunos."; bloqueio de dia inteiro em 01/12; no perfil público, 01/12 aparece indisponível e os outros dias com horários livres | ✅ | [CT03-1-grade](../assets/qualidade/teste-manual/2026-11-29/CT03-1-grade.png), [CT03-2-bloqueio](../assets/qualidade/teste-manual/2026-11-29/CT03-2-bloqueio.png), [CT03-3-perfilpublico](../assets/qualidade/teste-manual/2026-11-29/CT03-3-perfilpublico.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 1 caso executado, 1 aprovado.
+
 ### Execução 3 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |

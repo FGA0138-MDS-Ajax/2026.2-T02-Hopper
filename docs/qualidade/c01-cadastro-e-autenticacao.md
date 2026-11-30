@@ -75,6 +75,50 @@ A coluna **Ciclos** conta quantas vezes o caso foi executado até ser aprovado.
 
 Registre cada execução abaixo, da mais recente para a mais antiga.
 
+### Execução 5 — 29/11/2026 (final, depois da correção do DEF-C06-01)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Pedro França |
+| Branch / commit | `developer`, commit `2be38a5`: o código publicado no Render, depois do merge do PR #59 (correção do DEF-C06-01) |
+| Banco de teste | PostgreSQL temporário na máquina local, criado para esta execução e apagado no fim; o banco do site não foi alterado |
+| Motivo | Execução final depois da correção do defeito encontrado no teste manual (`npm run testes`, às 21h20) |
+| Casos executados | Todos os casos automatizados da seção 3 |
+
+| Caso | Observado | Status |
+|---|---|---|
+| Todos os casos automatizados da seção 3 | Mesmo resultado da execução anterior; nenhum teste falhou | ✅ |
+
+Saída dos testes automatizados (`npm run testes`, na raiz):
+
+```text
+Back-end: 182 unitários e 101 de integração aprovados
+Front-end: 222 aprovados
+Sistema (Playwright): 14 de 14 aprovados
+```
+
+Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html) e [relatório do Playwright](../assets/qualidade/relatorio-de-testes/e2e/2026-11-29_21-23-08/html/index.html).
+
+### Execução 4 — 29/11/2026 (manual, no site publicado)
+
+| Campo | Valor |
+|---|---|
+| Responsável | Juliana Pereira |
+| Ambiente | Site publicado (<https://aulacerta-p50c.onrender.com>), `developer` no commit `5e346a6`, o mesmo da execução automatizada final |
+| Navegador | Firefox 161 no Windows 11 |
+| Motivo | Teste de sistema manual pelo roteiro de teste, das 17h14 às 20h18, com contas de teste criadas para a execução |
+| Casos executados | CT01, CT02, CT13 |
+
+| Caso | Observado | Status | Evidências |
+|---|---|---|---|
+| CT01 | O aluno foi para "Encontrar professores" já conectado ("Olá, Victor"); o professor foi para "Meu perfil" com o aviso "Conta criada! Complete seu perfil e sua grade para começar a receber pedidos." | ✅ | [CT01-1-aluno](../assets/qualidade/teste-manual/2026-11-29/CT01-1-aluno.png), [CT01-2-professor](../assets/qualidade/teste-manual/2026-11-29/CT01-2-professor.png) |
+| CT02 | Com a senha errada, apareceu "E-mail ou senha inválidos", sem dizer qual dos dois estava errado; depois de sair, `/minhas-aulas` levou ao login com "Entre na sua conta para continuar" | ✅ | [CT02-1-senhaerrada](../assets/qualidade/teste-manual/2026-11-29/CT02-1-senhaerrada.png), [CT02-2-loginredirect](../assets/qualidade/teste-manual/2026-11-29/CT02-2-loginredirect.png) |
+| CT13 | Pela aba Rede do navegador, as respostas de `login` e `me` não trouxeram a senha nem um campo de senha; o site usa HTTPS | ✅ | [CT13-1-testelogin](../assets/qualidade/teste-manual/2026-11-29/CT13-1-testelogin.png), [CT13-2-loginresponse](../assets/qualidade/teste-manual/2026-11-29/CT13-2-loginresponse.png), [CT13-3-meresponse](../assets/qualidade/teste-manual/2026-11-29/CT13-3-meresponse.png) |
+
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+
+**Resultado:** 3 casos executados, 3 aprovados.
+
 ### Execução 3 — 29/11/2026 (final, na `developer`)
 
 | Campo | Valor |
