@@ -1,0 +1,59 @@
+name: Testes
+
+on: [push, workflow_dispatch]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      banco-teste:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aulacerta
+          POSTGRES_PASSWORD: aulacerta
+          POSTGRES_DB: aulacerta_teste
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U aulacerta"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: true
+      DATABASE_URL_TESTE: postgresql://aulacerta:aulacerta@localhost:5433/aulacerta_teste?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          npm ci --prefix e2e
+      - name: Gerar o cliente do Prisma
+        working-directory: backend
+        run: npx prisma generate
+      - name: Testes unitários do back-end
+        working-directory: backend
+        run: npm run test:coverage
+      - name: Testes de integração
+        working-directory: backend
+        run: npm run test:integration
+      - name: Testes do front-end
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: Instalar o navegador
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: Testes de sistema
+        working-directory: e2e
+        run: npm test
+      - name: Guardar os relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: relatorios/
