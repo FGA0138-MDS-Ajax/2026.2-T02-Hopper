@@ -115,7 +115,7 @@ Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/inde
 |---|---|---|---|
 | CT03 | Perfil salvo com os cinco itens marcados; grade de domingo, segunda, terça, quarta e sexta salva com "Grade salva. Os novos horários já aparecem para os alunos."; bloqueio de dia inteiro em 01/12; no perfil público, 01/12 aparece indisponível e os outros dias com horários livres | ✅ | [CT03-1-grade](../assets/qualidade/teste-manual/2026-11-29/CT03-1-grade.png), [CT03-2-bloqueio](../assets/qualidade/teste-manual/2026-11-29/CT03-2-bloqueio.png), [CT03-3-perfilpublico](../assets/qualidade/teste-manual/2026-11-29/CT03-3-perfilpublico.png) |
 
-Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](teste-manual.md).
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
 
 **Resultado:** 1 caso executado, 1 aprovado.
 

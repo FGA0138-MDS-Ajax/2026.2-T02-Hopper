@@ -115,7 +115,7 @@ Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/inde
 | CT02 | Com a senha errada, apareceu "E-mail ou senha inválidos", sem dizer qual dos dois estava errado; depois de sair, `/minhas-aulas` levou ao login com "Entre na sua conta para continuar" | ✅ | [CT02-1-senhaerrada](../assets/qualidade/teste-manual/2026-11-29/CT02-1-senhaerrada.png), [CT02-2-loginredirect](../assets/qualidade/teste-manual/2026-11-29/CT02-2-loginredirect.png) |
 | CT13 | Pela aba Rede do navegador, as respostas de `login` e `me` não trouxeram a senha nem um campo de senha; o site usa HTTPS | ✅ | [CT13-1-testelogin](../assets/qualidade/teste-manual/2026-11-29/CT13-1-testelogin.png), [CT13-2-loginresponse](../assets/qualidade/teste-manual/2026-11-29/CT13-2-loginresponse.png), [CT13-3-meresponse](../assets/qualidade/teste-manual/2026-11-29/CT13-3-meresponse.png) |
 
-Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](teste-manual.md).
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
 
 **Resultado:** 3 casos executados, 3 aprovados.
 
