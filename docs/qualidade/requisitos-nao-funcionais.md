@@ -107,14 +107,14 @@ Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualida
 
 **Resultado:** 2 casos executados, 2 aprovados.
 
-### Execução 4 — 29/11/2026 (final, na `developer`)
+### Execução 4 — 29/11/2026 (na `developer`, antes do teste manual)
 
 | Campo | Valor |
 |---|---|
 | Responsável | Pedro França |
 | Branch / commit | `developer`, commit `5e346a6`: o mesmo código publicado no Render, depois do merge dos PRs #45 a #53 e #56 |
 | Banco de teste | Cópia temporária (branch) do banco do Neon, criada para esta execução e apagada no fim; o banco do site não foi alterado |
-| Motivo | Execução final da Sprint 5 (`npm run testes`, às 16h43), para confirmar na `developer` o resultado das execuções anteriores |
+| Motivo | Execução completa da Sprint 5 na `developer` (`npm run testes`, às 16h43), para confirmar o resultado das execuções anteriores, antes do teste manual |
 | Casos executados | CT12, CT12.1, CT14, CT14.2 a CT14.4 |
 
 | Caso | Observado | Status |
