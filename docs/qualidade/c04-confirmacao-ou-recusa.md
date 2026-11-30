@@ -286,11 +286,3 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 **Situação:** ✅ Aprovado
 
 Os critérios de RF11, RF12 e RF13 estão comprovados, com M4 = 0 inclusive em aceites simultâneos, e a cobertura está acima da meta M6. Todos os casos foram aprovados na última execução, de 14/11/2026. O defeito encontrado no desenvolvimento (DEF-C04-01) foi corrigido e retestado.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |

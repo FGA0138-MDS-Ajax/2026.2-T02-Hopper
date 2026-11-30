@@ -281,11 +281,3 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 **Situação:** ✅ Aprovado
 
 RF17, RF18 e RF19, além do aviso de aula realizada (RF13), estão comprovados por testes de integração e de sistema, sem defeitos. O resultado foi confirmado na execução final, feita na `developer` (commit `5e346a6`), com o mesmo código publicado no Render, e no teste manual de 29/11/2026, no site publicado. O teste manual encontrou o [DEF-C06-01](#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar), de severidade baixa (depois de remarcar ou cancelar, o lembrete do horário antigo continuava no quadro de lembretes), corrigido no PR #59 e retestado na execução final de 21h20 e no site publicado.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |

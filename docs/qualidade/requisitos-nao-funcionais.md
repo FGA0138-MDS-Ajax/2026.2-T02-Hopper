@@ -248,11 +248,3 @@ Os requisitos não funcionais são verificados pelos casos acima, e não por mé
 **Situação:** ✅ Aprovado
 
 RNF02 e RNF06 estão comprovados por testes automatizados de sistema e de integração. O único defeito encontrado, a paginação larga demais em 360 px ([DEF-C03-01](#def-c03-01-paginacao-passa-da-tela-de-360-px-na-busca-de-professores)), foi corrigido e retestado. A correção (PR #51) está na `developer`, e a execução final, feita nela, confirmou o resultado.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |

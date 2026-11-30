@@ -1,6 +1,6 @@
 # Visão Geral da Qualidade
 
-Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos oito blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura, parecer final e contribuições. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados: a execução final, feita nesse dia às 21h20, na `developer`, depois da correção do DEF-C06-01.
+Esta seção reúne o roteiro, as execuções, os defeitos e as correções do AulaCerta, em uma página por cenário. Cada página tem os mesmos sete blocos: identificação, critérios de aceitação, casos de teste, execuções, defeitos e correções, cobertura e parecer final. Situação em **29/11/2026**, com base na **última execução** dos testes automatizados: a execução final, feita nesse dia às 21h20, na `developer`, depois da correção do DEF-C06-01.
 
 !!! success "Relatório de testes: execução final (29/11/2026, na `developer`)"
     519 de 519 testes automatizados aprovados: 182 unitários do back-end, 101 de integração, 222 do front-end e 14 de sistema (Playwright). O relatório reúne o log, o resultado de cada teste, a cobertura do código linha a linha e as capturas de tela do Playwright, e guarda todas as execuções publicadas.

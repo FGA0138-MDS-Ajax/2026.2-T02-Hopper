@@ -242,11 +242,3 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 **Situação:** ✅ Aprovado
 
 RF15 e RF16 estão comprovados por testes de integração e de sistema, sem defeitos, com M4 = 0 inclusive com respostas simultâneas. O resultado foi confirmado na execução final, feita na `developer` (commit `5e346a6`), com o mesmo código publicado no Render.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |

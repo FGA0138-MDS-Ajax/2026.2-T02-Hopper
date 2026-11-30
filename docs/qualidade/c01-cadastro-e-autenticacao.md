@@ -279,11 +279,3 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 **Situação:** ✅ Aprovado
 
 Os critérios de RF01, RF02, RF03 e RNF03 estão atendidos e comprovados por testes automatizados de unidade, integração e sistema, todos aprovados na última execução, de 14/11/2026. A cobertura dos arquivos do cenário está acima da meta M6. O único defeito encontrado no desenvolvimento (DEF-C01-01) foi corrigido e retestado.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |

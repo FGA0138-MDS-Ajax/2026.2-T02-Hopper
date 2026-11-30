@@ -257,11 +257,3 @@ Meta da métrica **M6**: no mínimo **70%** em instruções, ramificações, fun
 **Situação:** ✅ Aprovado
 
 Os critérios de RF04, RF05 e RF06 estão comprovados por testes de unidade, integração e sistema, todos aprovados na execução de 14/11/2026, e a cobertura está acima da meta M6. Não houve defeitos.
-
-## 8. Contribuições
-
-| Integrante | Pontos de contribuição |
-|---|---|
-| Pedro Rodrigues | A preencher |
-| Yasmim Ayres | A preencher |
-| **Total** | **100** |
