@@ -14,6 +14,7 @@ function criarRepositorio(): Mocked<NotificacoesRepositorio> {
     marcarComoLidas: vi.fn().mockResolvedValue(0),
     listarAulasProximas: vi.fn().mockResolvedValue([]),
     criarLembretes: vi.fn().mockResolvedValue(0),
+    descartarLembretesObsoletos: vi.fn().mockResolvedValue(0),
   };
 }
 
@@ -225,6 +226,35 @@ describe('NotificacoesService - lembretes (RF19)', () => {
 
     const [antes, depois] = repositorio.criarLembretes.mock.calls;
     expect(antes[0][0].chaveUnica).not.toBe(depois[0][0].chaveUnica);
+  });
+
+  it('descarta os lembretes que não valem mais, mantendo só os das aulas atuais (DEF-C06-01)', async () => {
+    const { servico, repositorio } = criarServicoComRelogio();
+    repositorio.listarAulasProximas.mockResolvedValue([aula]);
+
+    await servico.listar('u-aluno', consulta);
+
+    expect(repositorio.descartarLembretesObsoletos).toHaveBeenCalledWith('u-aluno', [
+      `lembrete:a1:u-aluno:${INICIO.getTime()}`,
+    ]);
+  });
+
+  it('sem aulas nas próximas 24 horas, descarta todos os lembretes ainda não lidos', async () => {
+    const { servico, repositorio } = criarServicoComRelogio();
+
+    await servico.listar('u-aluno', consulta);
+
+    expect(repositorio.descartarLembretesObsoletos).toHaveBeenCalledWith('u-aluno', []);
+  });
+
+  it('descarta os lembretes obsoletos depois de criar os novos e antes de listar', async () => {
+    const { servico, repositorio } = criarServicoComRelogio();
+
+    await servico.listar('u-aluno', consulta);
+
+    const ordemDescarte = repositorio.descartarLembretesObsoletos.mock.invocationCallOrder[0];
+    expect(repositorio.criarLembretes.mock.invocationCallOrder[0]).toBeLessThan(ordemDescarte);
+    expect(ordemDescarte).toBeLessThan(repositorio.listar.mock.invocationCallOrder[0]);
   });
 
   it('gera os lembretes antes de listar as notificações', async () => {
