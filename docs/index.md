@@ -13,8 +13,8 @@ hide:
 
 Visão do produto, decisões de arquitetura e registros do projeto em um só lugar.
 
-[Conhecer o projeto](documento-de-visao/v1-2.md){ .md-button .md-button--primary }
-[Explorar a arquitetura](documento-de-arquitetura/v1-2.md){ .md-button }
+[Conhecer o projeto](documento-de-visao/v1-3.md){ .md-button .md-button--primary }
+[Explorar a arquitetura](documento-de-arquitetura/v1-3.md){ .md-button }
 [Qualidade e testes](qualidade/index.md){ .md-button }
 
 </div>
@@ -37,7 +37,7 @@ O projeto é desenvolvido pelo Grupo Hopper na disciplina Métodos de Desenvolvi
 
 O problema, os objetivos do produto, o escopo, o planejamento e os critérios de qualidade do projeto.
 
-[Ler documento de visão →](documento-de-visao/v1-2.md){ .ac-card-link }
+[Ler documento de visão →](documento-de-visao/v1-3.md){ .ac-card-link }
 
 </section>
 
@@ -47,7 +47,7 @@ O problema, os objetivos do produto, o escopo, o planejamento e os critérios de
 
 As tecnologias, os componentes, as interfaces e as decisões que orientam a construção do sistema.
 
-[Ler documento de arquitetura →](documento-de-arquitetura/v1-2.md){ .ac-card-link }
+[Ler documento de arquitetura →](documento-de-arquitetura/v1-3.md){ .ac-card-link }
 
 </section>
 

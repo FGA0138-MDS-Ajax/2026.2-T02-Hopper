@@ -39,7 +39,7 @@ Esta seção reúne o roteiro, as execuções, os defeitos e as correções do A
 
 ## Estratégia de testes
 
-O planejamento segue o [Documento de Visão](../documento-de-visao/v1-2.md), seção 6 e Quadros 19 a 22, e o [Documento de Arquitetura](../documento-de-arquitetura/v1-2.md).
+O planejamento segue o [Documento de Visão](../documento-de-visao/v1-3.md), seção 6 e Quadros 19 a 22, e o [Documento de Arquitetura](../documento-de-arquitetura/v1-3.md).
 
 | Nível / tipo | Foco | Ferramentas | Responsáveis |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Conforme o Quadro 3 do Documento de Visão, Pedro Rodrigues é responsável por 
 
 ### Métricas
 
-As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.2). A tabela abaixo separa os registros da **Sprint 3** (20/10 a 06/11/2026, integração concluída até 09/11/2026) da **Sprint 4** (07/11 a 14/11/2026) e da **Sprint 5** (16/11 a 26/11/2026, com integração e estabilização até 29/11/2026), com a respectiva data e responsável pela coleta.
+As definições e metas estão no Quadro 18 do Documento de Visão (versão 1.3). A tabela abaixo separa os registros da **Sprint 3** (20/10 a 06/11/2026, integração concluída até 09/11/2026) da **Sprint 4** (07/11 a 14/11/2026) e da **Sprint 5** (16/11 a 26/11/2026, com integração e estabilização até 29/11/2026), com a respectiva data e responsável pela coleta.
 
 | Métrica | Meta | Sprint 3 (09/11/2026 — SM: Pedro França) | Sprint 4 (14/11/2026 — QA: Pedro Rodrigues / SM: Pedro França) | Sprint 5 (29/11/2026 — SM: Pedro França) |
 |---|---|---|---|---|

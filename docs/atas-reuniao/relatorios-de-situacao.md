@@ -133,5 +133,6 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
 
 ### Pendências para a Apresentação Final (30/11/2026)
 1. Merge do PR #60 na `main`, depois da aprovação do QA.
-2. Documentos de Visão e de Arquitetura na versão 1.3, com as execuções da Sprint 5 (Quadro 22), o teste manual e as métricas, e geração dos PDFs conforme ABNT (Issues `#35` e `#37`).
-3. Validação dos critérios de aceite pelo P.O. na apresentação.
+2. Validação dos critérios de aceite pelo P.O. na apresentação.
+
+Os Documentos de Visão e de Arquitetura foram atualizados para a versão 1.3 em 29/11/2026, com as execuções da Sprint 5 (Quadro 22), o teste manual, as métricas e os PDFs conforme ABNT (Issues `#35` e `#37`): [Documento de Visão 1.3](../documento-de-visao/v1-3.md) e [Documento de Arquitetura 1.3](../documento-de-arquitetura/v1-3.md).

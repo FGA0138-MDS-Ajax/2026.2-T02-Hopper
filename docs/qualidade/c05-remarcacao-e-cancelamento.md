@@ -31,7 +31,7 @@ Rotas sob `/api/v1` (Quadro 2 do Documento de Arquitetura):
 
 A remarcação está no PR #45 e o cancelamento no PR #43 (já na `developer`). Os testes de integração do cancelamento estão no PR #47, e os de sistema da Sprint 5, no PR #50.
 
-Fontes: [Documento de Visão](../documento-de-visao/v1-2.md), Quadros 3, 14, 15, 19, 21 e 22; [Documento de Arquitetura](../documento-de-arquitetura/v1-2.md).
+Fontes: [Documento de Visão](../documento-de-visao/v1-3.md), Quadros 3, 14, 15, 19, 21 e 22; [Documento de Arquitetura](../documento-de-arquitetura/v1-3.md).
 
 ## 2. Critérios de aceitação testáveis
 
