@@ -21,7 +21,7 @@ Esta seção reúne o roteiro, as execuções, os defeitos e as correções do A
 !!! info "Teste manual no site publicado (29/11/2026)"
     Juliana Pereira executou à mão, pelo roteiro de teste, os 14 casos do roteiro (CT01 a CT10, CT12 a CT14 e o lembrete do RF19) no site publicado, com a `developer` no commit `5e346a6`, das 17h14 às 20h18. Resultado: **14 de 14 aprovados**, com 1 defeito de severidade baixa ([DEF-C06-01](c06-acompanhamento.md#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar)), registrado no parecer como ressalva. O defeito foi corrigido no PR #59 e retestado no site publicado e na execução final das 21h20.
 
-    [Ver as evidências do teste manual](../assets/qualidade/teste-manual/2026-11-29/index.html){ .md-button } [Roteiro preenchido (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf){ .md-button }
+    [Ver as evidências do teste manual](teste-manual.md){ .md-button } [Roteiro preenchido (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf){ .md-button }
 
 ## Situação geral
 

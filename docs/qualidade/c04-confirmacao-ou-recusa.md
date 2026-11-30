@@ -126,7 +126,7 @@ Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/inde
 | CT06 | Aula "Confirmada"; o horário saiu dos livres; o aluno recebeu "Maria Santos confirmou a sua aula de Matemática em 30/11/2026 às 09:00." e passou a ver o contato da professora | ✅ | [CT06-1-aceite](../assets/qualidade/teste-manual/2026-11-29/CT06-1-aceite.png), [CT06-2-horariosumiu](../assets/qualidade/teste-manual/2026-11-29/CT06-2-horariosumiu.png), [CT06-3-avisoconfirmacao](../assets/qualidade/teste-manual/2026-11-29/CT06-3-avisoconfirmacao.png), [CT06-4-aulaconfirmada](../assets/qualidade/teste-manual/2026-11-29/CT06-4-aulaconfirmada.png) |
 | CT07 | Recusa com o motivo "Neste dia não consigo comparecer"; o horário das 10h continuou livre e a aluna recebeu o aviso com o motivo | ✅ | [CT07-1-recusa](../assets/qualidade/teste-manual/2026-11-29/CT07-1-recusa.png), [CT07-2-notificacaoaluno](../assets/qualidade/teste-manual/2026-11-29/CT07-2-notificacaoaluno.png), [CT07-3-horariolivre](../assets/qualidade/teste-manual/2026-11-29/CT07-3-horariolivre.png) |
 
-Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](teste-manual.md).
 
 **Resultado:** 3 casos executados, 3 aprovados.
 

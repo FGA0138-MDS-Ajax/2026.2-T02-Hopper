@@ -282,3 +282,13 @@ a:focus-visible, button:focus-visible, input:focus-visible,
 .md-typeset table:not([class]) code {
   white-space: nowrap;
 }
+
+/* Galeria de capturas do teste manual: miniaturas que abrem a imagem original. */
+.md-typeset .ac-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.8rem; margin: 0.8rem 0 1.6rem; }
+.md-typeset .ac-galeria figure { margin: 0; padding: 0; border: 1px solid var(--ac-line); border-radius: var(--ac-radius); overflow: hidden; background: var(--ac-paper); }
+.md-typeset .ac-galeria figure a { display: block; }
+.md-typeset .ac-galeria img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
+.md-typeset .ac-galeria figure:hover { border-color: var(--ac-link); }
+.md-typeset .ac-galeria figcaption { margin: 0; padding: 0.4rem 0.6rem; max-width: none; color: var(--ac-suave); font-size: 0.68rem; text-align: left; }
+.md-typeset .ac-galeria--uma { grid-template-columns: minmax(0, 32rem); }
+.md-typeset .ac-galeria--uma img { aspect-ratio: auto; }

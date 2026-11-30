@@ -122,7 +122,7 @@ Evidências: [relatório de testes](../assets/qualidade/relatorio-de-testes/inde
 |---|---|---|---|
 | CT04 | Pedido de segunda, 30/11, às 9h: tela "Solicitação enviada" com o status "Solicitada"; a professora recebeu "Victor Silva solicitou uma aula de Matemática em 30/11/2026 às 09:00." | ✅ | [CT04-1-solicitacaoenviada](../assets/qualidade/teste-manual/2026-11-29/CT04-1-solicitacaoenviada.png), [CT04-2-notificacaoprofessor](../assets/qualidade/teste-manual/2026-11-29/CT04-2-notificacaoprofessor.png) |
 
-Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](../assets/qualidade/teste-manual/2026-11-29/index.html).
+Roteiro preenchido e assinado: [roteiro de teste manual (PDF)](../assets/qualidade/teste-manual/2026-11-29/roteiro-de-teste-manual-preenchido.pdf) · [todas as capturas da execução](teste-manual.md).
 
 **Resultado:** 1 caso executado, 1 aprovado.
 
