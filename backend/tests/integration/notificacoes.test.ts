@@ -270,4 +270,60 @@ describe('lembretes das próximas 24 h (RF19)', () => {
 
     expect(await lembretes(aluno)).toHaveLength(2);
   });
+
+  /** Lembretes ainda não lidos: os que aparecem em destaque em "Minhas aulas". */
+  async function lembretesEmDestaque(
+    usuario: UsuarioDeTeste,
+  ): Promise<{ aulaId: string; mensagem: string }[]> {
+    const resposta = await listar(usuario, '?apenasNaoLidas=true');
+    expect(resposta.status).toBe(200);
+    return resposta.body.itens.filter((item: { tipo: string }) => item.tipo === 'LEMBRETE');
+  }
+
+  it('depois da remarcação, só o lembrete do novo horário fica em destaque (DEF-C06-01)', async () => {
+    const aulaId = await confirmar(2);
+    await moverAula(aulaId, 3);
+    const [antigo] = await lembretesEmDestaque(aluno);
+    expect(antigo).toBeDefined();
+
+    await moverAula(aulaId, 6, { status: 'REMARCADA' });
+    const emDestaque = await lembretesEmDestaque(aluno);
+
+    expect(emDestaque).toHaveLength(1);
+    expect(emDestaque[0].aulaId).toBe(aulaId);
+    expect(emDestaque[0].mensagem).not.toBe(antigo.mensagem);
+  });
+
+  it('depois do cancelamento, o lembrete da aula sai do destaque para os dois (DEF-C06-01)', async () => {
+    const aulaId = await confirmar(2);
+    await moverAula(aulaId, 3);
+    expect(await lembretesEmDestaque(aluno)).toHaveLength(1);
+    expect(await lembretesEmDestaque(professor)).toHaveLength(1);
+
+    const resposta = await request(app)
+      .patch(`/api/v1/aulas/${aulaId}/cancelar`)
+      .set(autorizado(aluno.token))
+      .send({ motivo: 'Tenho consulta no dia' });
+    expect(resposta.status).toBe(200);
+
+    expect(await lembretesEmDestaque(aluno)).toEqual([]);
+    expect(await lembretesEmDestaque(professor)).toEqual([]);
+    expect(
+      await prisma.notificacao.count({ where: { tipo: 'LEMBRETE', aulaId, lida: false } }),
+    ).toBe(0);
+  });
+
+  it('não descarta o lembrete de outra aula que continua valendo', async () => {
+    const mantida = await confirmar(2);
+    await moverAula(mantida, 3);
+    const cancelada = await confirmar(3);
+    await moverAula(cancelada, 5);
+    expect(await lembretesEmDestaque(aluno)).toHaveLength(2);
+
+    await moverAula(cancelada, 5, { status: 'CANCELADA' });
+    const emDestaque = await lembretesEmDestaque(aluno);
+
+    expect(emDestaque).toHaveLength(1);
+    expect(emDestaque[0].aulaId).toBe(mantida);
+  });
 });
