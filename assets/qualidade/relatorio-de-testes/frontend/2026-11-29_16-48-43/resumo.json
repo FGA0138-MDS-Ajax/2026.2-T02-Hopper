@@ -1,0 +1,29 @@
+{
+  "tipo": "frontend",
+  "titulo": "Front-end — testes de componentes (com cobertura)",
+  "carimbo": "2026-11-29_16-48-43",
+  "inicio": "29/11/2026 16:48:43",
+  "duracao": 75.821,
+  "situacao": "APROVADO",
+  "codigo": 0,
+  "totais": {
+    "total": 222,
+    "aprovados": 222,
+    "falharam": 0,
+    "ignorados": 0
+  },
+  "cobertura": {
+    "linhas": 96.41,
+    "instrucoes": 95.43,
+    "funcoes": 94.84,
+    "ramificacoes": 90.97
+  },
+  "branch": "developer",
+  "commit": "5e346a6",
+  "alterado": false,
+  "comando": "vitest run --reporter=default --reporter=json --outputFile.json=../relatorios/frontend/2026-11-29_16-48-43/resultado.json --includeTaskLocation --coverage --coverage.reportsDirectory=../relatorios/frontend/2026-11-29_16-48-43/cobertura --coverage.reporter=text --coverage.reporter=html --coverage.reporter=json-summary",
+  "relatorios": [
+    "html/index.html",
+    "cobertura/index.html"
+  ]
+}

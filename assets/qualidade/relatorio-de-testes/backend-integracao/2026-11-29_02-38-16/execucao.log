@@ -1,0 +1,185 @@
+AulaCerta — registro de execução de testes
+------------------------------------------------------------------------------
+Tipo:      Back-end — testes de integração (banco de teste)
+Início:    29/11/2026 02:38:16 (horário de Brasília)
+Branch:    integracao/sprint5-local | commit 1443cdc
+Node:      v22.22.3
+Pasta:     backend/
+Comando:   vitest run --project integration --reporter=default --reporter=json --outputFile.json=../relatorios/backend-integracao/2026-11-29_02-38-16/resultado.json --includeTaskLocation
+------------------------------------------------------------------------------
+
+ RUN  v5.1.0 C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend
+
+(node:23028) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+stderr | tests/integration/aulas.test.ts:544 > casos complementares do C03 e do C04 > desfaz o aceite inteiro quando a gravação da notificação falha (CT06.4)
+Erro inesperado PrismaClientKnownRequestError: 
+Invalid `tx.notificacao.createMany()` invocation in
+C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend/src/modules/notificacoes/notificacoes.repository.ts:67:26
+
+  64 
+  65 export class NotificacoesRepositorioPrisma implements NotificacoesRepositorio {
+  66   async criar(tx: Transacao, dados: NovaNotificacao): Promise<void> {
+→ 67     await tx.notificacao.createMany(
+Database error. Code: `P0001`. Message: `falha induzida pelo teste`
+    at vn.handleRequestError (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:65:8640)
+    at vn.handleAndLogRequestError (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:65:7929)
+    at vn.request (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:65:7636)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async a (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:99:6921)
+    at NotificacoesRepositorioPrisma.criar (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend/src/modules/notificacoes/notificacoes.repository.ts:67:5)
+    at NotificacoesService.notificar (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend/src/modules/notificacoes/notificacoes.service.ts:44:5)
+    at C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend/src/modules/aulas/aulas.service.ts:228:7
+    at async Proxy._transactionWithCallback (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:99:4854)
+    at Object.transacao (C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/backend/src/infra/prisma.ts:23:12) {
+  code: 'P2039',
+  meta: {
+    modelName: 'Notificacao',
+    driverAdapterError: DriverAdapterError: falha induzida pelo teste
+        at PgTransaction.onError (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper-us15/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:666:11)
+        at PgTransaction.performIO (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper-us15/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:661:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async PgTransaction.executeRaw (file:///C:/Users/pedro/OneDrive/Documentos/Universidade%20de%20Bras%C3%ADlia/FGA0312%20-%20M%C3%89TODOS%20DE%20DESENVOLVIMENTO%20DE%20SOFTWARE%20-%20T02/GitHub/2026.2-T02-Hopper-us15/backend/node_modules/@prisma/adapter-pg/dist/index.mjs:634:13)
+        at async C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:11:70205
+        at async e.interpretNode (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:11:71857)
+        at async e.run (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:11:69273)
+        at async e.execute (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:57:815)
+        at async yr.request (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:58:2425)
+        at async Object.singleLoader (C:\Users\pedro\OneDrive\Documentos\Universidade de Brasília\FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02\GitHub\2026.2-T02-Hopper-us15\backend\node_modules\@prisma\client\runtime\client.js:65:6917) {
+      cause: [Object]
+    }
+  },
+  clientVersion: '7.10.1'
+}
+
+ ✓  integration  tests/integration/aulas.test.ts (48 tests) 42479ms
+   ✓ POST /aulas (6)
+     ✓ cria a aula como SOLICITADA, grava historico e notifica o professor 1398ms
+     ✓ exige login e perfil de aluno 852ms
+     ✓ responde 409 quando o horario esta fora da grade ou bloqueado 867ms
+     ✓ rejeita materia ou modalidade que o professor nao oferece com 400 779ms
+     ✓ rejeita aula no passado com 400 e dados invalidos com 422 704ms
+     ✓ responde 404 para professor inexistente ou bloqueado 687ms
+   ✓ GET /aulas (4)
+     ✓ lista somente as aulas de cada participante 774ms
+     ✓ filtra por status e periodo e pagina o resultado 904ms
+     ✓ aceita vários status e a ordem do calendário (aba Próximas) 909ms
+     ✓ valida os filtros e exige login 731ms
+   ✓ GET /aulas/:id (2)
+     ✓ revela o contato do outro usuario somente depois da confirmacao (RNF06) 782ms
+     ✓ nega a quem nao participa, responde 404 e valida o id 961ms
+   ✓ PATCH /aulas/:id/aceitar (4)
+     ✓ confirma a aula, grava historico e notifica o aluno 1233ms
+     ✓ so o professor da aula pode confirmar e nao se confirma duas vezes 1500ms
+     ✓ remove o horario confirmado da lista de horarios livres 1582ms
+     ✓ permite aulas consecutivas, pois o intervalo e semiaberto 1100ms
+   ✓ conflito de horario (CT05, RF12) (3)
+     ✓ ao confirmar uma aula, recusa o outro pedido do mesmo horario e avisa o aluno 1133ms
+     ✓ aceita apenas uma de duas confirmacoes simultaneas do mesmo horario 880ms
+     ✓ o banco recusa duas aulas confirmadas sobrepostas mesmo fora da API 774ms
+   ✓ PATCH /aulas/:id/recusar (2)
+     ✓ recusa com motivo, grava historico, notifica o aluno e libera o horario 812ms
+     ✓ recusa sem corpo, nao repete a recusa e respeita as permissoes 864ms
+   ✓ aulas recorrentes (RF10) (3)
+     ✓ cria uma serie semanal com o mesmo serieId e notifica o professor uma vez 887ms
+     ✓ nao cria nada quando uma das semanas esta indisponivel 741ms
+     ✓ valida a quantidade de semanas com 422 730ms
+   ✓ casos complementares do C03 e do C04 (4)
+     ✓ recusa pedido sem professor, matéria, modalidade ou horário e não cria aula (CT04.5) 766ms
+     ✓ recusa aula com menos de 30 minutos e aceita exatamente 30 (CT04.6) 763ms
+     ✓ confirma aulas no mesmo horário com professores diferentes (CT05.3) 928ms
+     ✓ desfaz o aceite inteiro quando a gravação da notificação falha (CT06.4) 829ms
+   ✓ remarcação de aula (CT08, RF15) (9)
+     ✓ aluno propõe, professor aceita: novo horário ocupado, antigo liberado e status REMARCADA 820ms
+     ✓ professor propõe e o aluno decide; quem propôs não aprova a própria proposta (CT08.1) 829ms
+     ✓ recusa mantém horário e status e não ocupa o horário proposto (CT08.2) 877ms
+     ✓ aceita mover a aula para um horário que se sobrepõe ao atual 1067ms
+     ✓ recusa horário ocupado e aceita só uma de duas remarcações simultâneas (CT08.3) 993ms
+     ✓ ao aceitar, recusa os pedidos pendentes para o novo horário (RF12) 921ms
+     ✓ terceiros não propõem nem respondem remarcações da aula (CT08.4) 927ms
+     ✓ recusa horário no passado, invertido ou inválido sem alterar a aula (CT08.5) 781ms
+     ✓ não remarca pedido ainda não confirmado 904ms
+   ✓ cancelamento de aula (CT09, RF16) (6)
+     ✓ aluno cancela aula confirmada: grava o motivo, avisa o professor e libera o horário 795ms
+     ✓ professor cancela aula confirmada ou remarcada e o aluno é avisado 939ms
+     ✓ o aluno desiste do pedido ainda pendente, mas o professor não cancela pedido 740ms
+     ✓ exige motivo entre 3 e 300 caracteres e não altera a aula quando ele é inválido 746ms
+     ✓ nega a terceiros, exige login, responde 404 e não cancela duas vezes 752ms
+     ✓ não cancela aula recusada 706ms
+   ✓ aulas realizadas (RF17) (4)
+     ✓ ao listar, a aula confirmada que já terminou vira REALIZADA, sem autor no histórico 771ms
+     ✓ o detalhe também marca a aula, sem repetir o histórico, e mantém o contato liberado 746ms
+     ✓ marca apenas as aulas de quem consulta 769ms
+     ✓ aula realizada não pode mais ser cancelada 748ms
+   ✓ aviso de aula realizada (RF13, RF17) (1)
+     ✓ avisa o aluno e o professor uma única vez quando a aula vira REALIZADA 771ms
+ ✓  integration  tests/integration/usuarios.test.ts (12 tests) 6732ms
+   ✓ materias (1)
+     ✓ lista materias e niveis sem exigir login 745ms
+   ✓ perfil proprio do professor (3)
+     ✓ comeca incompleto e passa a completo depois de preenchido 680ms
+     ✓ rejeita materia inexistente com 422 e payload invalido com 422 504ms
+     ✓ bloqueia aluno com 403 e visitante com 401 500ms
+   ✓ busca de professores (4)
+     ✓ lista somente professores com perfil completo e sem expor e-mail ou telefone 575ms
+     ✓ filtra por materia, nivel e modalidade 587ms
+     ✓ pagina o resultado e valida os parametros 544ms
+     ✓ nao lista professor bloqueado pelo administrador 530ms
+   ✓ perfil publico do professor (2)
+     ✓ devolve perfil e horarios livres das proximas semanas sem dados de contato 579ms
+     ✓ responde 404 para perfil incompleto ou inexistente e 422 para id invalido 492ms
+   ✓ dados do proprio usuario (2)
+     ✓ atualiza nome e telefone 485ms
+     ✓ rejeita corpo vazio com 422 e visitante com 401 504ms
+(node:10704) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓  integration  tests/integration/notificacoes.test.ts (11 tests) 7659ms
+   ✓ GET /notificacoes (3)
+     ✓ comeca vazia e acumula notificacoes a cada mudanca de status 1139ms
+     ✓ pagina, filtra nao lidas e nunca mostra notificacoes de outro usuario 525ms
+     ✓ valida os parametros e exige login 630ms
+   ✓ PATCH /notificacoes (4)
+     ✓ marca ids especificos como lidos 797ms
+     ✓ marca todas como lidas 598ms
+     ✓ nao altera notificacoes de outro usuario 1181ms
+     ✓ rejeita corpo invalido com 422 e exige login 512ms
+   ✓ lembretes das próximas 24 h (RF19) (4)
+     ✓ cria o lembrete para o aluno e para o professor ao consultarem as notificações 559ms
+     ✓ consultas repetidas não duplicam o lembrete 553ms
+     ✓ ignora pedido pendente, aula cancelada, aula além de 24 h e aula que já começou 627ms
+     ✓ a aula remarcada para outro horário nas próximas 24 h gera um lembrete novo 531ms
+ ✓  integration  tests/integration/agenda.test.ts (9 tests) 6281ms
+   ✓ grade semanal (3)
+     ✓ comeca vazia, substitui a grade inteira e devolve ordenada 1073ms
+     ✓ rejeita faixas sobrepostas com 400 e faixa invalida com 422 540ms
+     ✓ bloqueia aluno com 403 e visitante com 401 477ms
+   ✓ bloqueios pontuais (3)
+     ✓ cria, lista e remove bloqueio 531ms
+     ✓ rejeita bloqueio no passado e intervalo invertido 530ms
+     ✓ impede remover bloqueio de outro professor e responde 404 para id inexistente 670ms
+   ✓ casos complementares do C02 (3)
+     ✓ nega a aluno e a visitante o acesso aos bloqueios (CT03.7) 726ms
+     ✓ publicar a grade vazia remove os horários livres do perfil público (CT03.9) 996ms
+     ✓ ao remover um bloqueio, o horário volta a ficar livre (CT03.11) 733ms
+ ✓  integration  tests/integration/auth.test.ts (13 tests) 2923ms
+   ✓ POST /api/v1/auth/cadastro (6)
+     ✓ cria aluno e nunca devolve o hash da senha (CT13) 509ms
+   ✓ POST /api/v1/auth/login e GET /api/v1/auth/me (4)
+     ✓ usa a mesma resposta para e-mail inexistente e senha errada (CT02) 342ms
+   ✓ recuperacao e redefinicao de senha (3)
+     ✓ envia o link, guarda so o hash e redefine a senha uma unica vez 397ms
+ ✓  integration  tests/integration/saude.test.ts (5 tests) 74ms
+
+ Test Files  6 passed (6)
+      Tests  98 passed (98)
+   Start at  02:38:16
+   Duration  72.19s (tests 94%, import 5%, transform 1%)
+
+JSON report written to C:/Users/pedro/OneDrive/Documentos/Universidade de Brasília/FGA0312 - MÉTODOS DE DESENVOLVIMENTO DE SOFTWARE - T02/GitHub/2026.2-T02-Hopper-us15/relatorios/backend-integracao/2026-11-29_02-38-16/resultado.json
+
+------------------------------------------------------------------------------
+Resultado: APROVADO (código de saída 0)
+Testes:    98 aprovados (de 98)
+Duração:   72,8 s
+Relatórios: html/index.html
+------------------------------------------------------------------------------
