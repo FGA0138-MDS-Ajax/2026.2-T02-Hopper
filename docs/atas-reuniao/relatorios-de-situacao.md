@@ -82,11 +82,11 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
 
 ---
 
-## Relatório 5 — Encerramento da Sprint 5
+## Relatório 5 — Encerramento da Sprint 5 e versão final
 
 - **Data de referência:** 29/11/2026 (Sprint 5: 16/11 a 26/11/2026; estabilização: 27 a 29/11/2026; Apresentação Final: 30/11/2026)
 - **Responsável:** Pedro França de Lima (Scrum Master)
-- **Situação:** Sprint 5 encerrada. As 5 histórias planejadas estão integradas na `developer` e publicadas no Render, e a execução final dos testes passou com 513 de 513.
+- **Situação:** Sprint 5 encerrada. As 5 histórias planejadas estão integradas, publicadas no Render e na `main` (PR #58). O teste manual no site publicado aprovou os 14 casos do roteiro, o defeito que ele encontrou foi corrigido, e a execução final dos testes passou com 519 de 519.
 
 ### Entregas integradas na `developer`
 - **Histórias da Sprint 5 (5 de 5):**
@@ -99,23 +99,28 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
   - aviso de aula realizada ao aluno e ao professor, que cumpre o RF13 (PR #48, Issue `#54`);
   - ordem e paginação da aba Próximas (PR #49, Issue `#55`);
   - paginação em 360 px, que corrige o DEF-C03-01 (PR #51);
-  - `npm run dev` no Windows (PR #46, Issue `#32`).
+  - lembrete antigo depois de remarcar ou cancelar, que corrige o [DEF-C06-01](../qualidade/c06-acompanhamento.md#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar) (PR #59);
+  - `npm run dev` no Windows (PR #46, Issue `#32`);
+  - `README.md` com as funcionalidades e as rotas da Sprint 5 e o aviso sobre o banco de teste (PR #57).
 - **Testes:**
   - integração do cancelamento, das aulas realizadas e dos lembretes (PR #47);
   - testes de sistema da Sprint 5, CT08 a CT10 e RF19 (PRs #50 e #56);
   - estabilidade de um teste do front-end (PR #52);
   - cobertura de 100% no serviço de agenda (PR #53).
+- **Versão final:** a `developer` foi integrada à `main` pelo PR #58; a correção do DEF-C06-01 segue para a `main` pelo PR #60.
 
 ### Testes e qualidade
-- **Execução final:** 29/11/2026, às 16h43, na `developer` (commit `5e346a6`), o mesmo código publicado no Render. Foram 513 de 513 testes aprovados: 179 unitários do back-end, 98 de integração, 222 do front-end e 14 de sistema. O banco de teste foi uma cópia temporária do banco do Neon, apagada no fim; o banco do site não foi alterado.
+- **Teste manual:** em 29/11/2026, das 17h14 às 20h18, Juliana Pereira executou à mão os 14 casos do roteiro no site publicado (`developer`, commit `5e346a6`), como aluno e como professor. Resultado: 14 de 14 aprovados, com 1 defeito de severidade baixa, o [DEF-C06-01](../qualidade/c06-acompanhamento.md#def-c06-01-lembrete-do-horario-antigo-continua-depois-de-remarcar-ou-cancelar), e parecer "aprovado com ressalvas". As capturas e o roteiro preenchido estão na [página do teste manual](../assets/qualidade/teste-manual/2026-11-29/index.html).
+- **Correção e reteste do DEF-C06-01:** o defeito foi corrigido no PR #59, com 3 testes unitários e 3 de integração novos, e retestado no site publicado às 21h22, com o mesmo fluxo do CT09. O lembrete antigo saiu do destaque para o aluno e para o professor.
+- **Execução final:** 29/11/2026, às 21h20, na `developer` (commit `2be38a5`), o mesmo código publicado no Render. Foram 519 de 519 testes aprovados: 182 unitários do back-end, 101 de integração, 222 do front-end e 14 de sistema. O banco de teste foi um PostgreSQL temporário, apagado no fim; o banco do site não foi alterado.
 - **Roteiro:** os 75 casos do roteiro e os complementares estão aprovados, e nenhum caso está bloqueado. O detalhe está nas páginas de [Qualidade](../qualidade/index.md) e no [relatório de testes](../assets/qualidade/relatorio-de-testes/index.html), que guarda todas as execuções.
 - **Métricas da Sprint 5:**
   - M4 = 0;
   - M5 = 100% (5 de 5);
   - M6 = 100% das linhas no back-end e 96,4% no front-end;
-  - M7 = 0,2 defeito por história;
+  - M7 = 0,4 defeito por história (DEF-C03-01 e DEF-C06-01, os dois corrigidos);
   - M8 = 0;
-  - MN1 = 83,3% e MN2 = 0 h, com dados de demonstração, só para validar o cálculo.
+  - MN1 = 76,5% e MN2 = 6,3 h, medidas no banco do site publicado com uso simulado (20 contas de teste e 120 pedidos ao longo de duas semanas).
 
   A análise completa está na [Visão Geral da Qualidade](../qualidade/index.md).
 
@@ -123,9 +128,10 @@ Esta página consolida os relatórios de situação do projeto **AulaCerta (Grup
 - **Integração 3 dias depois do fim planejado (26/11):** a revisão dos PRs e os conflitos entre eles (os PRs #45, #47 e #48 alteravam o mesmo arquivo de testes) empurraram a integração para a janela de estabilização. Os conflitos foram resolvidos sem reescrever o histórico, e cada PR voltou a ser aprovado pelo QA, como exige a regra de proteção da `developer`.
 - **PR integrado na branch errada:** o PR #50 foi mergeado na branch do #45, e não na `developer`. O problema foi encontrado na revisão das issues e corrigido pelo PR #56, que levou os mesmos testes para a `developer`.
 - **Defeito na execução completa:** o CT12 encontrou a paginação larga demais em 360 px (DEF-C03-01). A correção (PR #51) também deixou o próprio CT12 mais rigoroso.
+- **Defeito no teste manual:** a execução à mão encontrou um caso que os testes automatizados não cobriam (o lembrete do horário antigo depois de remarcar ou cancelar). O defeito foi registrado, corrigido no mesmo dia (PR #59) e coberto por testes novos.
+- **Métricas de negócio sem uso real:** como o site não teve uso real, MN1 e MN2 foram medidas com um uso simulado no próprio site, com os parâmetros registrados na página de Qualidade.
 
 ### Pendências para a Apresentação Final (30/11/2026)
-1. Documentos de Visão e de Arquitetura na versão 1.3, com a execução da Sprint 5 (Quadro 22) e as métricas, e geração dos PDFs conforme ABNT (Issues `#35` e `#37`).
-2. Atualização do `README.md` na `developer`: funcionalidades da Sprint 5, links para a versão 1.3 e aviso sobre o banco de teste.
-3. Teste manual pelo roteiro no site publicado e validação dos critérios de aceite pelo P.O.
-4. Abertura do PR final `developer` → `main`.
+1. Merge do PR #60 na `main`, depois da aprovação do QA.
+2. Documentos de Visão e de Arquitetura na versão 1.3, com as execuções da Sprint 5 (Quadro 22), o teste manual e as métricas, e geração dos PDFs conforme ABNT (Issues `#35` e `#37`).
+3. Validação dos critérios de aceite pelo P.O. na apresentação.
