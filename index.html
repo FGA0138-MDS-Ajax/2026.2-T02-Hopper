@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AulaCerta — Apresentação Final</title>
+<style>
+/* =========================================================
+   FONTES (locais)
+   ========================================================= */
+@font-face { font-family: "Geist"; src: url("fontes/Geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fontes/GeistMono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fontes/Inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* =========================================================
+   TOKENS — paleta da arte do Hopper
+   ========================================================= */
+:root {
+  --fundo: #070b14;
+  --fundo-2: #0c1322;
+  --painel: #111a2c;
+  --creme: #efe4cc;
+  --creme-forte: #f7eedb;
+  --texto: #d9dde6;
+  --apagado: #8790a3;
+  --fio: rgba(239, 228, 204, 0.16);
+  --fio-forte: rgba(239, 228, 204, 0.38);
+  --azul: #7fa7d9;
+  --verde: #9fd4a8;
+  --ambar: #e8c27a;
+
+  --f-titulo: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --f-texto: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { font-family: var(--f-texto); color: var(--texto); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+/* Palco 1920 × 1080, escalado para caber em qualquer tela */
+#palco {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+}
+.slide {
+  position: absolute; inset: 0;
+  padding: 88px 120px 96px;
+  background:
+    radial-gradient(1200px 700px at 85% 10%, rgba(127,167,217,0.07), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(239,228,204,0.05), transparent 60%),
+    var(--fundo);
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transition: opacity .55s ease, visibility 0s linear .55s;
+  overflow: hidden;
+}
+.slide.ativo { opacity: 1; visibility: visible; transition: opacity .55s ease; }
+
+/* grade de pixels decorativa, como na arte */
+.slide::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(239,228,204,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239,228,204,0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 70%);
+}
+
+/* Entrada escalonada dos elementos */
+.surge { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.slide.ativo .surge { opacity: 1; transform: none; }
+.slide.ativo .surge.d1 { transition-delay: .08s; }
+.slide.ativo .surge.d2 { transition-delay: .16s; }
+.slide.ativo .surge.d3 { transition-delay: .24s; }
+.slide.ativo .surge.d4 { transition-delay: .32s; }
+.slide.ativo .surge.d5 { transition-delay: .40s; }
+.slide.ativo .surge.d6 { transition-delay: .48s; }
+.slide.ativo .surge.d7 { transition-delay: .56s; }
+.slide.ativo .surge.d8 { transition-delay: .64s; }
+
+/* Cabeçalho de seção */
+.cab {
+  position: relative;
+  display: flex; align-items: baseline; gap: 28px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--fio);
+  font-family: var(--f-mono); font-size: 20px; letter-spacing: .14em; text-transform: uppercase;
+}
+.cab .n { color: var(--creme); }
+.cab .nome { color: var(--apagado); }
+.cab .marca { margin-left: auto; color: var(--apagado); letter-spacing: .3em; }
+
+.titulo {
+  font-family: var(--f-titulo); font-weight: 500;
+  font-size: 92px; line-height: 1; letter-spacing: -0.035em;
+  color: var(--creme-forte); text-wrap: balance;
+}
+.titulo em { font-style: normal; color: var(--azul); }
+.lead { font-size: 32px; line-height: 1.45; color: var(--texto); max-width: 30em; text-wrap: pretty; }
+.mono { font-family: var(--f-mono); letter-spacing: .1em; text-transform: uppercase; font-size: 18px; color: var(--apagado); }
+.creme { color: var(--creme); }
+.corpo { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 56px; }
+
+/* Contador, progresso e dicas */
+#contador {
+  position: fixed; right: 28px; bottom: 22px; z-index: 20;
+  font-family: var(--f-mono); font-size: 14px; letter-spacing: .12em; color: var(--apagado);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+#contador b { color: var(--creme); font-weight: 500; }
+#progresso { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--creme); z-index: 20; transition: width .5s ease; opacity: .7; }
+
+/* =========================================================
+   CAPA
+   ========================================================= */
+.capa { padding: 0; flex-direction: row; }
+.capa .esq { position: relative; z-index: 2; flex: 1; padding: 96px 0 96px 120px; display: flex; flex-direction: column; }
+.capa .arte {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 980px;
+  background: url("imagens/hopper-poster.jpg") center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  filter: saturate(.9);
+}
+.capa .logo { display: flex; align-items: center; gap: 18px; }
+.capa .logo svg { width: 92px; height: auto; }
+.capa .logo span { font-family: var(--f-titulo); font-size: 40px; font-weight: 800; color: #ffffff; letter-spacing: -.03em; }
+.capa .logo b { font-weight: 800; color: #24a8d8; }
+.capa h1 {
+  margin-top: auto;
+  font-family: var(--f-titulo); font-weight: 500; font-size: 128px; line-height: .92; letter-spacing: -.055em;
+  color: var(--creme-forte);
+}
+.capa h1 span { display: block; }
+.capa h1 span:last-child { color: var(--azul); }
+.capa .sub { margin-top: 44px; font-size: 34px; color: var(--texto); max-width: 18em; line-height: 1.35; }
+.capa .rodape { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--fio); display: flex; gap: 48px; max-width: 820px; }
+
+/* =========================================================
+   ROTEIRO
+   ========================================================= */
+.roteiro-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
+.roteiro-lista li {
+  display: grid; grid-template-columns: 90px 1fr 120px; align-items: baseline;
+  padding: 26px 0; border-top: 1px solid var(--fio);
+  font-family: var(--f-titulo); font-size: 40px; letter-spacing: -.02em; color: var(--creme-forte);
+}
+.roteiro-lista li:nth-last-child(-n+2) { border-bottom: 1px solid var(--fio); }
+.roteiro-lista .n, .roteiro-lista .t { font-family: var(--f-mono); font-size: 20px; letter-spacing: .1em; color: var(--apagado); }
+.roteiro-lista .t { text-align: right; }
+
+/* =========================================================
+   PROBLEMA
+   ========================================================= */
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 96px; align-items: start; }
+.conversa { display: flex; flex-direction: column; gap: 18px; }
+.balao {
+  align-self: flex-start; max-width: 80%;
+  padding: 18px 26px; border-radius: 22px 22px 22px 6px;
+  background: var(--painel); border: 1px solid var(--fio);
+  font-size: 26px; line-height: 1.35; color: var(--texto);
+}
+.balao.dir { align-self: flex-end; border-radius: 22px 22px 6px 22px; background: #1a2438; }
+.balao small { display: block; font-family: var(--f-mono); font-size: 14px; letter-spacing: .1em; color: var(--apagado); margin-bottom: 6px; text-transform: uppercase; }
+.fluxo { display: flex; flex-direction: column; gap: 0; }
+.fluxo li {
+  display: grid; grid-template-columns: 80px 1fr; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--fio);
+}
+.fluxo li:last-child { border-bottom: 1px solid var(--fio); }
+.fluxo .n { font-family: var(--f-mono); font-size: 20px; color: var(--azul); letter-spacing: .1em; }
+.fluxo strong { display: block; font-family: var(--f-titulo); font-weight: 500; font-size: 40px; color: var(--creme-forte); letter-spacing: -.02em; }
+.fluxo span { display: block; margin-top: 6px; font-size: 24px; color: var(--apagado); }
+
+/* =========================================================
+   PONTO DE CONTROLE → FINAL
+   ========================================================= */
+.pc { display: grid; grid-template-columns: 340px 1fr; gap: 80px; align-items: center; }
+.nota { font-family: var(--f-titulo); font-weight: 300; font-size: 220px; line-height: .85; letter-spacing: -.06em; color: var(--creme-forte); }
+.nota small { display: block; margin-top: 22px; font-family: var(--f-mono); font-size: 20px; letter-spacing: .12em; color: var(--apagado); text-transform: uppercase; }
+.respostas li {
+  display: grid; grid-template-columns: 1fr 64px 1.25fr; align-items: center; gap: 24px;
+  padding: 24px 0; border-top: 1px solid var(--fio);
+}
+.respostas li:last-child { border-bottom: 1px solid var(--fio); }
+.respostas .antes { font-size: 25px; color: var(--apagado); line-height: 1.35; }
+.respostas .antes b { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 16px; letter-spacing: .12em; color: var(--ambar); margin-bottom: 6px; text-transform: uppercase; }
+.respostas .seta { font-family: var(--f-mono); font-size: 30px; color: var(--creme); text-align: center; }
+.respostas .depois { font-size: 27px; color: var(--creme-forte); line-height: 1.35; }
+
+/* =========================================================
+   NÚMEROS GRANDES
+   ========================================================= */
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--fio); }
+.numeros > div { padding: 40px 40px 0 0; }
+.numeros > div + div { padding-left: 40px; border-left: 1px solid var(--fio); }
+.grande { font-family: var(--f-titulo); font-weight: 300; font-size: 168px; line-height: .9; letter-spacing: -.06em; color: var(--creme-forte); font-variant-numeric: tabular-nums; }
+.grande sup { font-size: .4em; letter-spacing: -.02em; color: var(--apagado); vertical-align: top; margin-left: 6px; }
+.numeros p { margin-top: 20px; font-size: 26px; color: var(--apagado); line-height: 1.4; }
+
+.sprints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.sprint { padding: 28px 30px; border: 1px solid var(--fio); border-radius: 18px; background: rgba(17,26,44,.6); }
+.sprint .mono { color: var(--azul); }
+.sprint h3 { margin-top: 10px; font-family: var(--f-titulo); font-weight: 500; font-size: 32px; color: var(--creme-forte); letter-spacing: -.02em; }
+.sprint p { margin-top: 10px; font-size: 22px; color: var(--apagado); line-height: 1.45; }
+
+/* =========================================================
+   CARTÕES
+   ========================================================= */
+.cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.cartao { position: relative; padding: 34px 34px 30px; border: 1px solid var(--fio); border-radius: 20px; background: rgba(17,26,44,.7); }
+.cartao .mono { color: var(--azul); }
+.cartao h3 { margin-top: 14px; font-family: var(--f-titulo); font-weight: 500; font-size: 36px; color: var(--creme-forte); letter-spacing: -.02em; line-height: 1.1; }
+.cartao p { margin-top: 12px; font-size: 23px; line-height: 1.45; color: var(--apagado); }
+.cartao .pr { position: absolute; top: 32px; right: 34px; font-family: var(--f-mono); font-size: 16px; color: var(--apagado); letter-spacing: .08em; }
+.cartao.destaque { border-color: var(--fio-forte); background: linear-gradient(160deg, rgba(127,167,217,.14), rgba(17,26,44,.7)); }
+
+/* =========================================================
+   ARQUITETURA
+   ========================================================= */
+.arq { position: relative; height: 560px; }
+.arq svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.no {
+  position: absolute; width: 380px; padding: 28px 30px;
+  border: 1px solid var(--fio-forte); border-radius: 20px; background: var(--fundo-2);
+}
+.no .mono { color: var(--azul); }
+.no h3 { margin-top: 10px; font-family: var(--f-titulo); font-weight: 500; font-size: 36px; color: var(--creme-forte); letter-spacing: -.02em; }
+.no p { margin-top: 10px; font-size: 21px; color: var(--apagado); line-height: 1.45; }
+.no.externo { border-style: dashed; }
+.linha-fluxo { stroke: var(--fio-forte); stroke-width: 2; fill: none; stroke-dasharray: 8 10; animation: fluir 1.4s linear infinite; }
+@keyframes fluir { to { stroke-dashoffset: -36; } }
+.rot-linha { font-family: "Geist Mono", monospace; font-size: 17px; fill: var(--apagado); letter-spacing: .08em; }
+
+/* =========================================================
+   CÓDIGO
+   ========================================================= */
+.codigo {
+  padding: 34px 40px; border-radius: 20px; border: 1px solid var(--fio);
+  background: #0a101d; font-family: var(--f-mono); font-size: 23px; line-height: 1.6; color: var(--texto);
+  white-space: pre; overflow: hidden;
+}
+.codigo .c { color: #5f6a80; }
+.codigo .k { color: var(--azul); }
+.codigo .s { color: var(--verde); }
+.codigo .v { color: var(--ambar); }
+.camadas li { display: grid; grid-template-columns: 80px 1fr; padding: 26px 0; border-top: 1px solid var(--fio); }
+.camadas li:last-child { border-bottom: 1px solid var(--fio); }
+.camadas .n { font-family: var(--f-mono); font-size: 20px; color: var(--azul); letter-spacing: .1em; padding-top: 8px; }
+.camadas strong { display: block; font-family: var(--f-titulo); font-weight: 500; font-size: 34px; color: var(--creme-forte); letter-spacing: -.02em; }
+.camadas span { display: block; margin-top: 8px; font-size: 23px; color: var(--apagado); line-height: 1.45; }
+
+/* =========================================================
+   DEMONSTRAÇÃO
+   ========================================================= */
+.demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.passo { padding: 28px; border-top: 2px solid var(--creme); background: linear-gradient(180deg, rgba(17,26,44,.8), transparent); border-radius: 0 0 16px 16px; min-height: 230px; }
+.passo .mono { color: var(--creme); }
+.passo h3 { margin-top: 14px; font-family: var(--f-titulo); font-weight: 500; font-size: 30px; color: var(--creme-forte); line-height: 1.15; letter-spacing: -.015em; }
+.passo p { margin-top: 10px; font-size: 21px; color: var(--apagado); line-height: 1.4; }
+.passo .quem { display: inline-block; margin-top: 16px; padding: 4px 12px; border: 1px solid var(--fio-forte); border-radius: 999px; font-family: var(--f-mono); font-size: 14px; letter-spacing: .1em; color: var(--azul); text-transform: uppercase; }
+.endereco { display: inline-flex; align-items: center; gap: 16px; padding: 16px 26px; border: 1px solid var(--fio-forte); border-radius: 999px; font-family: var(--f-mono); font-size: 24px; color: var(--creme); }
+.endereco i { width: 12px; height: 12px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 6px rgba(159,212,168,.15); }
+
+/* =========================================================
+   PIRÂMIDE DE TESTES
+   ========================================================= */
+.piramide { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.degrau {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px;
+  padding: 22px 34px; border-radius: 14px; border: 1px solid var(--fio-forte); background: var(--painel);
+}
+.degrau strong { font-family: var(--f-titulo); font-weight: 500; font-size: 30px; color: var(--creme-forte); letter-spacing: -.015em; }
+.degrau span { display: block; margin-top: 4px; font-size: 19px; color: var(--apagado); }
+.degrau b { font-family: var(--f-titulo); font-weight: 300; font-size: 64px; color: var(--creme-forte); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.degrau.d-sis { width: 54%; background: linear-gradient(90deg, rgba(127,167,217,.22), var(--painel)); }
+.degrau.d-int { width: 70%; }
+.degrau.d-fro { width: 86%; }
+.degrau.d-uni { width: 100%; }
+.total-testes { display: flex; align-items: baseline; gap: 28px; }
+
+/* =========================================================
+   TESTES DE SISTEMA
+   ========================================================= */
+.casos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.caso { padding: 22px 24px; border: 1px solid var(--fio); border-radius: 16px; background: rgba(17,26,44,.55); }
+.caso .id { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 18px; letter-spacing: .08em; color: var(--apagado); }
+.caso .ok { color: var(--verde); }
+.caso h3 { margin-top: 12px; font-family: var(--f-titulo); font-weight: 500; font-size: 26px; color: var(--creme-forte); line-height: 1.15; letter-spacing: -.01em; }
+.caso.pedido { border-color: rgba(127,167,217,.7); background: linear-gradient(160deg, rgba(127,167,217,.18), rgba(17,26,44,.55)); }
+.legenda { display: flex; gap: 40px; align-items: center; font-size: 22px; color: var(--apagado); }
+.legenda i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(127,167,217,.9); background: rgba(127,167,217,.3); vertical-align: -3px; margin-right: 12px; }
+
+/* =========================================================
+   EVIDÊNCIAS (linha do tempo)
+   ========================================================= */
+.tempo { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 40px; }
+.tempo::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--fio-forte); }
+.tempo li { position: relative; padding-right: 32px; }
+.tempo li::before { content: ""; position: absolute; top: -48px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--fundo); border: 2px solid var(--creme); }
+.tempo li.final::before { background: var(--creme); box-shadow: 0 0 0 8px rgba(239,228,204,.14); }
+.tempo .mono { color: var(--creme); }
+.tempo strong { display: block; margin-top: 12px; font-family: var(--f-titulo); font-weight: 500; font-size: 34px; color: var(--creme-forte); letter-spacing: -.02em; }
+.tempo p { margin-top: 10px; font-size: 22px; color: var(--apagado); line-height: 1.45; }
+.guardado { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.guardado div { padding: 22px 26px; border-left: 2px solid var(--azul); }
+.guardado strong { display: block; font-family: var(--f-titulo); font-weight: 500; font-size: 28px; color: var(--creme-forte); }
+.guardado span { display: block; margin-top: 6px; font-size: 20px; color: var(--apagado); line-height: 1.4; }
+
+/* =========================================================
+   DEFEITOS
+   ========================================================= */
+.ciclo { display: flex; align-items: center; gap: 0; }
+.ciclo div { flex: 1; padding: 20px 26px; border: 1px solid var(--fio-forte); border-radius: 999px; text-align: center; font-family: var(--f-titulo); font-size: 28px; color: var(--creme-forte); background: var(--painel); }
+.ciclo span { width: 56px; text-align: center; font-family: var(--f-mono); color: var(--apagado); font-size: 26px; }
+.defeitos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.defeitos .defeito { padding: 26px 26px; }
+.defeitos .defeito h3 { font-size: 26px; }
+.defeitos .defeito dl { grid-template-columns: 112px 1fr; font-size: 19px; }
+.defeito { padding: 30px 32px; border: 1px solid var(--fio); border-radius: 20px; background: rgba(17,26,44,.7); }
+.defeito .topo { display: flex; justify-content: space-between; align-items: baseline; }
+.defeito .id { font-family: var(--f-mono); font-size: 20px; color: var(--ambar); letter-spacing: .06em; }
+.defeito .sev { font-family: var(--f-mono); font-size: 15px; letter-spacing: .1em; color: var(--apagado); text-transform: uppercase; }
+.defeito h3 { margin-top: 14px; font-family: var(--f-titulo); font-weight: 500; font-size: 29px; line-height: 1.2; color: var(--creme-forte); letter-spacing: -.015em; }
+.defeito dl { margin: 18px 0 0; display: grid; grid-template-columns: 130px 1fr; row-gap: 10px; font-size: 20px; }
+.defeito dt { font-family: var(--f-mono); font-size: 15px; letter-spacing: .1em; color: var(--apagado); text-transform: uppercase; padding-top: 4px; }
+.defeito dd { margin: 0; color: var(--texto); line-height: 1.35; }
+.defeito dd.ok { color: var(--verde); }
+
+/* =========================================================
+   COBERTURA
+   ========================================================= */
+.barras { display: flex; flex-direction: column; gap: 30px; }
+.barra .rot { display: flex; justify-content: space-between; align-items: baseline; font-size: 26px; color: var(--creme-forte); }
+.barra .rot b { font-family: var(--f-titulo); font-weight: 400; font-size: 44px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.barra .trilho { position: relative; margin-top: 12px; height: 14px; border-radius: 999px; background: rgba(239,228,204,.08); }
+.barra .cheio { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--azul), var(--creme)); width: 0; transition: width 1.2s cubic-bezier(.2,.7,.2,1) .3s; }
+.slide.ativo .barra .cheio { width: var(--v); }
+.barra .meta { position: absolute; top: -10px; bottom: -10px; left: 70%; width: 2px; background: var(--ambar); }
+.barra .meta::after { content: "70%"; position: absolute; top: -30px; left: -18px; font-family: var(--f-mono); font-size: 15px; color: var(--ambar); }
+
+/* =========================================================
+   MÉTRICAS
+   ========================================================= */
+.metricas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.metrica { padding: 28px 30px; border: 1px solid var(--fio); border-radius: 18px; background: rgba(17,26,44,.6); }
+.metrica .mono { color: var(--azul); }
+.metrica .valor { margin-top: 12px; font-family: var(--f-titulo); font-weight: 300; font-size: 76px; line-height: 1; letter-spacing: -.04em; color: var(--creme-forte); font-variant-numeric: tabular-nums; }
+.metrica p { margin-top: 12px; font-size: 21px; color: var(--apagado); line-height: 1.4; }
+.metrica .alvo { margin-top: 14px; font-family: var(--f-mono); font-size: 15px; letter-spacing: .1em; color: var(--verde); text-transform: uppercase; }
+.metrica.negocio { border-color: rgba(232,194,122,.5); }
+.metrica.negocio .mono { color: var(--ambar); }
+
+/* =========================================================
+   GESTÃO
+   ========================================================= */
+.riscos li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; padding: 26px 0; border-top: 1px solid var(--fio); }
+.riscos li:last-child { border-bottom: 1px solid var(--fio); }
+.riscos li.cab-tab { padding: 0 0 16px; border-top: 0; font-family: var(--f-mono); font-size: 17px; letter-spacing: .12em; color: var(--apagado); text-transform: uppercase; }
+.riscos div { font-size: 24px; line-height: 1.42; color: var(--texto); }
+.riscos div:first-child { font-family: var(--f-titulo); font-size: 29px; color: var(--creme-forte); letter-spacing: -.015em; }
+.riscos div:last-child { color: var(--verde); }
+.riscos li.cab-tab div { font-family: var(--f-mono); font-size: 17px; letter-spacing: .12em; color: var(--apagado); }
+
+/* =========================================================
+   ENCERRAMENTO
+   ========================================================= */
+.fim { padding: 0; flex-direction: row; }
+.fim .arte { position: absolute; left: 0; top: 0; bottom: 0; width: 1000px; background: url("imagens/hopper-poster.jpg") center / cover no-repeat; mask-image: linear-gradient(270deg, transparent 0%, #000 40%); opacity: .9; }
+.fim .dir { position: relative; z-index: 2; margin-left: auto; width: 1000px; padding: 110px 120px 96px 40px; display: flex; flex-direction: column; }
+.fim blockquote { margin: 0; font-family: var(--f-titulo); font-weight: 400; font-size: 64px; line-height: 1.08; letter-spacing: -.03em; color: var(--creme-forte); }
+.fim cite { display: block; margin-top: 24px; font-style: normal; }
+.equipe { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.equipe li { padding: 16px 0; border-top: 1px solid var(--fio); }
+.equipe strong { display: block; font-family: var(--f-titulo); font-weight: 500; font-size: 27px; color: var(--creme-forte); }
+.equipe span { font-size: 18px; color: var(--apagado); }
+.obrigado { margin-top: 44px; font-family: var(--f-titulo); font-weight: 500; font-size: 110px; letter-spacing: -.05em; line-height: .9; color: var(--creme-forte); }
+
+/* =========================================================
+   NOTAS DO APRESENTADOR (tecla N)
+   ========================================================= */
+#notas {
+  position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 30;
+  max-width: 1100px; margin: 0 auto; padding: 22px 28px;
+  background: rgba(10,16,29,.96); border: 1px solid var(--fio-forte); border-radius: 16px;
+  font-size: 18px; line-height: 1.5; color: var(--texto);
+  display: none;
+}
+#notas.aberto { display: block; }
+#notas header { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 13px; letter-spacing: .12em; color: var(--apagado); text-transform: uppercase; margin-bottom: 10px; }
+#notas header b { color: var(--creme); font-weight: 500; }
+.nota-apresentador { display: none; }
+#ajuda { position: fixed; left: 28px; bottom: 22px; z-index: 20; font-family: var(--f-mono); font-size: 13px; letter-spacing: .1em; color: var(--apagado); opacity: 0; transition: opacity .6s; pointer-events: none; }
+body.mostrar-ajuda #ajuda { opacity: .8; }
+
+/* tabela de métricas */
+.tab-metricas { width: 100%; border-collapse: collapse; font-size: 26px; }
+.tab-metricas th { text-align: left; padding: 0 24px 18px 0; font-family: var(--f-mono); font-weight: 400; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; color: var(--apagado); border-bottom: 1px solid var(--fio-forte); }
+.tab-metricas td { padding: 20px 24px 20px 0; border-bottom: 1px solid var(--fio); color: var(--creme-forte); font-variant-numeric: tabular-nums; }
+.tab-metricas td:first-child { font-family: var(--f-titulo); font-weight: 500; }
+.tab-metricas td:nth-child(2) { font-family: var(--f-mono); font-size: 20px; color: var(--verde); }
+.tab-metricas td:last-child { color: #ffffff; }
+.tab-metricas td.na { color: var(--apagado); }
+.tab-metricas small { font-size: 17px; color: var(--apagado); }
+
+/* impressão / PDF: um slide por página, sem animações */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { overflow: visible; height: auto; background: var(--fundo); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #palco { position: static; transform: none !important; width: 1920px; height: auto; }
+  .slide { position: relative; width: 1920px; height: 1080px; opacity: 1 !important; visibility: visible !important; transition: none !important; break-after: page; page-break-after: always; }
+  .surge { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .barra .cheio { width: var(--v) !important; transition: none !important; }
+  .linha-fluxo { animation: none; }
+  #contador, #progresso, #ajuda, #notas { display: none !important; }
+}
+
+/* slide "A seguir" */
+.seguir { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.seguir .bloco { padding: 40px 44px; border: 1px solid var(--fio-forte); border-radius: 22px; background: rgba(17,26,44,.7); }
+.seguir .mono { color: var(--azul); }
+.seguir h3 { margin-top: 12px; font-family: var(--f-titulo); font-weight: 500; font-size: 52px; letter-spacing: -.03em; color: var(--creme-forte); }
+.seguir .endereco { margin-top: 24px; font-size: 22px; }
+.seguir ul { margin-top: 30px; }
+.seguir li { padding: 16px 0; border-top: 1px solid var(--fio); font-size: 26px; color: var(--texto); }
+</style>
+</head>
+<body class="mostrar-ajuda">
+
+<div id="palco">
+
+  <!-- 01 · CAPA -->
+  <section class="slide capa" data-tempo="0:20">
+    <div class="arte" role="img" aria-label="Arte do grupo Hopper"></div>
+    <div class="esq">
+      <div class="logo surge"><svg viewBox="0 0 64 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 9v29c9-1.5 17 .5 23 5V13C22 8.5 13.5 7 5 9Z" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M10 16c4.5 0 8.5 1 12.5 3M10 22c4.5 0 8.5 1 12.5 3M10 28c4.5 0 8.5 1 12.5 3" stroke="#ffffff" stroke-width="2.6"/>
+        <circle cx="42" cy="20" r="12.5" stroke="#1fc58e" stroke-width="3.4"/>
+        <path d="M42 13.5v7.5h5.5M39 4h6" stroke="#1fc58e" stroke-width="3.2"/>
+        <path d="M34 29l7 7 19-21" stroke="#24a8d8" stroke-width="5.2"/>
+      </svg><span>Aula<b>Certa</b></span></div>
+      <h1 class="surge d1"><span>Apresentação</span><span>final</span></h1>
+      <div class="rodape surge d3">
+        <span class="mono">Grupo Hopper</span>
+        <span class="mono">FGA0312 · MDS · T02</span>
+        <span class="mono">30/11/2026</span>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Abertura: grupo e produto.</aside>
+  </section>
+
+    <!-- 03 · PROBLEMA -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">O problema</h2>
+      <div class="duas">
+        <div class="conversa">
+          <p class="balao surge d1"><small>Aluno · 19h02</small>Oi, professor! Tem horário quinta?</p>
+          <p class="balao dir surge d2"><small>Professor · 21h40</small>Quinta só às 16h. Pode ser?</p>
+          <p class="balao surge d3"><small>Aluno · 22h15</small>16h não dá… e sexta?</p>
+          <p class="balao dir surge d4"><small>Professor · 08h03</small>Sexta acabei de fechar com outro aluno</p>
+        </div>
+        <ol class="fluxo surge d3">
+          <li><span class="n">01</span><div><strong>Professor publica a grade</strong><span>Horários livres sempre atualizados</span></div></li>
+          <li><span class="n">02</span><div><strong>Aluno escolhe e pede</strong><span>Só aparece o que está realmente livre</span></div></li>
+          <li><span class="n">03</span><div><strong>Professor confirma</strong><span>O horário fica bloqueado, sem conflito</span></div></li>
+          <li><span class="n">04</span><div><strong>Os dois acompanham</strong><span>Status, remarcação, cancelamento e lembretes</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <aside class="nota-apresentador">A dor: a coordenação por mensagem gera espera e choque de horários. O AulaCerta organiza o fluxo em quatro passos.</aside>
+  </section>
+
+    <!-- 05 · ESCOPO -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">Escopo entregue</h2>
+      <div class="numeros surge d1">
+        <div><div class="grande">18<sup>/18</sup></div><p>requisitos funcionais implementados e testados</p></div>
+        <div><div class="grande">13<sup>/13</sup></div><p>requisitos obrigatórios (Must), o MVP completo</p></div>
+        <div><div class="grande">3<sup>/3</sup></div><p>requisitos não funcionais: responsividade, segurança e privacidade</p></div>
+      </div>
+      <div class="sprints surge d3">
+        <div class="sprint"><span class="mono">Sprint 3 · até 09/11</span><h3>Contas e perfil</h3><p>Cadastro, login, recuperação de senha, perfil do professor, grade e bloqueios</p></div>
+        <div class="sprint"><span class="mono">Sprint 4 · até 14/11</span><h3>Pedido e confirmação</h3><p>Busca, horários livres, solicitação, aulas recorrentes, aceite, recusa e avisos</p></div>
+        <div class="sprint"><span class="mono">Sprint 5 · até 29/11</span><h3>Acompanhamento</h3><p>Remarcação, cancelamento, status realizada, histórico com filtros e lembretes</p></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Anotações, avaliação e administração ficaram para versões futuras; os 18 requisitos do semestre estão entregues.</aside>
+  </section>
+
+  <!-- 06 · SPRINT 5 -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">Sprint 5</h2>
+      <div class="cartoes">
+        <div class="cartao surge d1"><span class="mono">US15 · RF15</span><span class="pr">#45</span><h3>Remarcação</h3><p>Um propõe o novo horário, o outro aceita ou recusa. A aula só muda se o horário estiver livre.</p></div>
+        <div class="cartao surge d2"><span class="mono">US16 · RF16</span><span class="pr">#43</span><h3>Cancelamento</h3><p>Com motivo registrado e o horário liberado na hora para outros alunos.</p></div>
+        <div class="cartao surge d3"><span class="mono">US17 · RF17</span><span class="pr">#42</span><h3>Aula realizada</h3><p>Depois do horário, a aula passa a realizada e os dois recebem o aviso.</p></div>
+        <div class="cartao surge d4"><span class="mono">US18 · RF18</span><span class="pr">#38</span><h3>Histórico</h3><p>Próximas e passadas, com filtros por status e período.</p></div>
+        <div class="cartao surge d5"><span class="mono">US19 · RF19</span><span class="pr">#40 · #44</span><h3>Lembretes</h3><p>Aviso na plataforma das aulas confirmadas nas próximas 24 horas.</p></div>
+        <div class="cartao destaque surge d6"><span class="mono">Estabilização</span><span class="pr">#46–#56</span><h3>Correções e testes</h3><p>Ordem da aba Próximas, paginação em 360 px e os testes de sistema da sprint.</p></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Cinco histórias planejadas, cinco integradas. A integração terminou três dias depois do fim planejado, dentro da janela de estabilização.</aside>
+  </section>
+
+  <!-- 07 · ARQUITETURA -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">Arquitetura</h2>
+      <div class="arq surge d2">
+        <svg viewBox="0 0 1680 560" preserveAspectRatio="none" aria-hidden="true">
+          <path class="linha-fluxo" d="M380 150 H650"/>
+          <path class="linha-fluxo" d="M1030 150 H1300"/>
+          <path class="linha-fluxo" d="M840 250 V380"/>
+          <text class="rot-linha" x="420" y="130">HTTPS · JSON</text>
+          <text class="rot-linha" x="1070" y="130">PRISMA · SQL</text>
+          <text class="rot-linha" x="860" y="330">API HTTP</text>
+        </svg>
+        <div class="no" style="left:0;top:40px"><span class="mono">Cliente · Render</span><h3>React + Vite</h3><p>Telas responsivas a partir de 360 px · TanStack Query</p></div>
+        <div class="no" style="left:650px;top:40px"><span class="mono">Servidor · Render</span><h3>Node + Express</h3><p>API REST com contratos em Zod · JWT · regras de agenda</p></div>
+        <div class="no" style="left:1300px;top:40px"><span class="mono">Dados · Neon</span><h3>PostgreSQL</h3><p>Restrição contra sobreposição de horários no próprio banco</p></div>
+        <div class="no externo" style="left:650px;top:380px"><span class="mono">Serviço externo</span><h3>Brevo</h3><p>E-mail de recuperação de senha, via API</p></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Mesmo desenho do Documento de Arquitetura. O Brevo substituiu o SMTP porque a hospedagem bloqueia SMTP; na demonstração mostramos o e-mail chegando.</aside>
+  </section>
+
+  <!-- 08 · CONFLITO -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">Prevenção de conflitos de horário</h2>
+      <div class="duas">
+        <ol class="camadas surge d1">
+          <li><span class="n">01</span><div><strong>Na tela</strong><span>O aluno só vê os horários realmente livres.</span></div></li>
+          <li><span class="n">02</span><div><strong>Na API</strong><span>Ao aceitar, a agenda do professor fica travada na transação, e os pedidos sobrepostos são recusados.</span></div></li>
+          <li><span class="n">03</span><div><strong>No banco</strong><span>Uma restrição de exclusão impede duas aulas confirmadas sobrepostas, mesmo com aceites simultâneos.</span></div></li>
+        </ol>
+        <pre class="codigo surge d3"><span class="c">-- última barreira, no PostgreSQL</span>
+<span class="k">ALTER TABLE</span> "Aula"
+  <span class="k">ADD CONSTRAINT</span> <span class="s">aula_sem_sobreposicao</span>
+  <span class="k">EXCLUDE USING</span> gist (
+    "professorId" <span class="k">WITH</span> =,
+    tstzrange(inicio, fim, <span class="s">'[)'</span>) <span class="k">WITH</span> &amp;&amp;
+  ) <span class="k">WHERE</span> (status <span class="k">IN</span>
+    (<span class="s">'CONFIRMADA'</span>, <span class="s">'REMARCADA'</span>));</pre>
+      </div>
+    </div>
+    <aside class="nota-apresentador">M4 = 0 em todas as sprints. O teste CT05.1 dispara aceites simultâneos; o CT08.3 faz o mesmo com duas remarcações para o mesmo horário.</aside>
+  </section>
+
+  <!-- 10 · ESTRATÉGIA DE TESTES -->
+  <section class="slide" data-tempo="0:40">
+    <div class="corpo">
+      <div class="duas" style="grid-template-columns: 0.9fr 1.1fr; align-items:center">
+        <div style="display:flex;flex-direction:column;gap:40px">
+          <h2 class="titulo surge">Estratégia de testes</h2>
+          <div class="total-testes surge d1"><span class="grande">519</span><span class="lead" style="font-size:28px">de 519 testes aprovados na execução final, em 29/11/2026</span></div>
+        </div>
+        <div class="piramide">
+          <div class="degrau d-sis surge d2"><div><strong>Sistema</strong><span>Playwright · navegador real</span></div><b>14</b></div>
+          <div class="degrau d-int surge d3"><div><strong>Integração</strong><span>Vitest + Supertest · banco de teste</span></div><b>101</b></div>
+          <div class="degrau d-fro surge d4"><div><strong>Front-end</strong><span>Vitest + Testing Library · telas</span></div><b>222</b></div>
+          <div class="degrau d-uni surge d5"><div><strong>Unitários</strong><span>Vitest · regras de negócio</span></div><b>182</b></div>
+        </div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Os quatro tipos rodam com npm run testes.</aside>
+  </section>
+
+  <!-- 11 · TESTES DE SISTEMA -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo" style="gap:44px">
+      <h2 class="titulo surge">Testes de sistema</h2>
+      <div class="casos">
+        <div class="caso surge d1"><div class="id"><span>CT01 · C01</span><span class="ok">✓</span></div><h3>Cadastro de usuário</h3></div>
+        <div class="caso surge d1"><div class="id"><span>CT02 · C01</span><span class="ok">✓</span></div><h3>Login inválido</h3></div>
+        <div class="caso surge d2"><div class="id"><span>CT03 · C02</span><span class="ok">✓</span></div><h3>Publicar disponibilidade</h3></div>
+        <div class="caso pedido surge d2"><div class="id"><span>CT04 · C03</span><span class="ok">✓</span></div><h3>Solicitar aula em horário livre</h3></div>
+        <div class="caso pedido surge d3"><div class="id"><span>CT05 · C04</span><span class="ok">✓</span></div><h3>Impedir conflito de horário</h3></div>
+        <div class="caso pedido surge d3"><div class="id"><span>CT06 · C04</span><span class="ok">✓</span></div><h3>Aceitar solicitação</h3></div>
+        <div class="caso pedido surge d4"><div class="id"><span>CT07 · C04</span><span class="ok">✓</span></div><h3>Recusar solicitação</h3></div>
+        <div class="caso surge d4"><div class="id"><span>CT08 · C05</span><span class="ok">✓</span></div><h3>Remarcar aula</h3></div>
+        <div class="caso surge d5"><div class="id"><span>CT09 · C05</span><span class="ok">✓</span></div><h3>Cancelar aula</h3></div>
+        <div class="caso pedido surge d5"><div class="id"><span>CT10 · C06</span><span class="ok">✓</span></div><h3>Status e histórico</h3></div>
+        <div class="caso surge d6"><div class="id"><span>CT12 · RNF02</span><span class="ok">✓</span></div><h3>Responsividade em 360 px</h3></div>
+        <div class="caso surge d6"><div class="id"><span>CT13 · RNF03</span><span class="ok">✓</span></div><h3>Senha com hash</h3></div>
+        <div class="caso surge d7"><div class="id"><span>CT14 · RNF06</span><span class="ok">✓</span></div><h3>Privacidade dos dados</h3></div>
+        <div class="caso surge d7"><div class="id"><span>RF19 · C06</span><span class="ok">✓</span></div><h3>Lembretes de 24 h</h3></div>
+        <div class="caso surge d8"><div class="id"><span>75 casos</span><span class="ok">✓</span></div><h3>Roteiro e complementares aprovados</h3></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Cada caso do Quadro 21 virou um teste do Playwright, que entra como aluno e como professor num navegador real e guarda capturas de tela. Também temos um roteiro manual em Word para quem quiser repetir à mão.</aside>
+  </section>
+
+  <!-- 12 · EVIDÊNCIAS -->
+  <section class="slide" data-tempo="0:40">
+    <div class="corpo">
+      <h2 class="titulo surge">Evidências de execução</h2>
+      <ol class="tempo surge d1">
+        <li><span class="mono">14/11 · 13h47</span><strong>Sprint 4</strong><p>Primeira execução completa, com os testes de sistema de C01 a C04</p></li>
+        <li><span class="mono">29/11 · 02h38</span><strong>Sprint 5</strong><p>O CT12 encontra a paginação larga demais em 360 px</p></li>
+        <li><span class="mono">29/11 · 17h14</span><strong>Teste manual</strong><p>14 de 14 casos no site publicado; encontra o DEF-C06-01</p></li>
+        <li class="final"><span class="mono">29/11 · 21h20</span><strong>Execução final</strong><p>519 de 519 na <code>developer</code>, já com a correção do DEF-C06-01</p></li>
+      </ol>
+      <div class="guardado surge d3">
+        <div><strong>Log</strong><span>Saída completa de cada tipo de teste</span></div>
+        <div><strong>Relatório HTML</strong><span>Resultado de cada teste, por arquivo</span></div>
+        <div><strong>Cobertura</strong><span>Linha a linha, do back-end e do front-end</span></div>
+        <div><strong>Capturas</strong><span>Telas do Playwright e do teste manual</span></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Só o resumo: o detalhe fica para o relatório de testes, logo depois dos slides.</aside>
+  </section>
+
+  <!-- 13 · DEFEITOS -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo" style="gap:48px">
+      <h2 class="titulo surge">Registro e correção de defeitos</h2>
+      <div class="ciclo surge d1"><div>Teste falha</div><span>→</span><div>Registro DEF</div><span>→</span><div>Correção em PR</div><span>→</span><div>Reteste</div><span>→</span><div>Parecer</div></div>
+      <div class="defeitos">
+        <div class="defeito surge d2"><div class="topo"><span class="id">DEF-C01-01</span><span class="sev">Baixa · Sprint 3</span></div><h3>Usuário não ia ao destino certo após o cadastro</h3>
+          <dl><dt>Achado por</dt><dd>CT01, no componente e no Playwright</dd><dt>Correção</dt><dd>PRs #9 e #11</dd><dt>Reteste</dt><dd class="ok">Aprovado · 14/11</dd></dl></div>
+        <div class="defeito surge d3"><div class="topo"><span class="id">DEF-C04-01</span><span class="sev">Média · Sprint 4</span></div><h3>Aceites simultâneos respondiam erro 500</h3>
+          <dl><dt>Achado por</dt><dd>CT05.1, integração</dd><dt>Correção</dt><dd>PR #10 · trava da agenda e 409</dd><dt>Reteste</dt><dd class="ok">Aprovado · 14/11</dd></dl></div>
+        <div class="defeito surge d4"><div class="topo"><span class="id">DEF-C03-01</span><span class="sev">Média · Sprint 5</span></div><h3>Paginação passava 12 px da tela de 360 px</h3>
+          <dl><dt>Achado por</dt><dd>CT12, sistema</dd><dt>Correção</dt><dd>PR #51</dd><dt>Reteste</dt><dd class="ok">Aprovado · 29/11</dd></dl></div>
+        <div class="defeito surge d5"><div class="topo"><span class="id">DEF-C06-01</span><span class="sev">Baixa · Sprint 5</span></div><h3>Lembrete antigo continuava depois de remarcar ou cancelar</h3>
+          <dl><dt>Achado por</dt><dd>CT09, teste manual</dd><dt>Correção</dt><dd>PR #59</dd><dt>Reteste</dt><dd class="ok">Aprovado · 29/11</dd></dl></div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">Cada defeito tem uma ficha na página de Qualidade do cenário: esperado, observado, severidade, causa, alteração e reteste. A ficha aponta para o PR da correção, e o PR aponta para o caso de teste.</aside>
+  </section>
+
+  <!-- 14 · COBERTURA -->
+  <section class="slide" data-tempo="0:40">
+    <div class="corpo">
+      <div class="duas" style="align-items:center">
+        <div style="display:flex;flex-direction:column;gap:40px">
+          <h2 class="titulo surge">Cobertura e Definição de Pronto</h2>
+          <pre class="codigo surge d1"><span class="c">// backend/vitest.config.mts
+// frontend/vite.config.ts</span>
+coverage: {
+  thresholds: {
+    statements: <span class="v">70</span>, branches: <span class="v">70</span>,
+    functions:  <span class="v">70</span>, lines:    <span class="v">70</span>,
+  },
+}</pre>
+        </div>
+        <div class="barras">
+          <div class="barra surge d2"><div class="rot"><span>Back-end · linhas</span><b>100%</b></div><div class="trilho"><div class="cheio" style="--v:100%"></div><div class="meta"></div></div></div>
+          <div class="barra surge d3"><div class="rot"><span>Back-end · ramificações</span><b>97,8%</b></div><div class="trilho"><div class="cheio" style="--v:97.8%"></div><div class="meta"></div></div></div>
+          <div class="barra surge d4"><div class="rot"><span>Front-end · linhas</span><b>96,4%</b></div><div class="trilho"><div class="cheio" style="--v:96.4%"></div><div class="meta"></div></div></div>
+          <div class="barra surge d5"><div class="rot"><span>Front-end · ramificações</span><b>91,0%</b></div><div class="trilho"><div class="cheio" style="--v:91%"></div><div class="meta"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <aside class="nota-apresentador">A divergência apontada (60% na automação, 70% na DoD) foi corrigida: os dois projetos exigem 70% em instruções, ramificações, funções e linhas. A regra de negócio do back-end está em 100% das linhas.</aside>
+  </section>
+
+  <!-- 15 · MÉTRICAS -->
+  <section class="slide" data-tempo="0:40">
+    <div class="corpo">
+      <h2 class="titulo surge">Métricas</h2>
+      <table class="tab-metricas surge d1">
+        <thead><tr><th>Métrica</th><th>Meta</th><th>Sprint 3</th><th>Sprint 4</th><th>Sprint 5</th></tr></thead>
+        <tbody>
+          <tr><td>M4 · Conflitos de agendamento</td><td>0</td><td class="na">—</td><td>0</td><td>0</td></tr>
+          <tr><td>M5 · Conclusão da sprint</td><td>≥ 80%</td><td>100% <small>6 de 6</small></td><td>100% <small>7 de 7</small></td><td>100% <small>5 de 5</small></td></tr>
+          <tr><td>M6 · Cobertura (linhas)</td><td>≥ 70%</td><td class="na">—</td><td>98,7% <small>back</small> · 96,3% <small>front</small></td><td>100% <small>back</small> · 96,4% <small>front</small></td></tr>
+          <tr><td>M7 · Defeitos por história</td><td>≤ 0,5</td><td class="na">—</td><td>0,15</td><td>0,4</td></tr>
+          <tr><td>M8 · Débito técnico aberto</td><td>≤ 3</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>MN1 · Taxa de confirmação</td><td>≥ 50%</td><td class="na">—</td><td class="na">—</td><td id="mn1">76,5% <small>88 de 115</small></td></tr>
+          <tr><td>MN2 · Tempo até a confirmação</td><td>≤ 24 h</td><td class="na">—</td><td class="na">—</td><td id="mn2">6,3 h <small>mediana</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="nota-apresentador">M4 só passa a valer com a confirmação (Sprint 4); a coleta de M6 e M7 começou na Sprint 4. MN1 e MN2 foram medidas no banco do site publicado.</aside>
+  </section>
+
+  <!-- 16 · GESTÃO -->
+  <section class="slide" data-tempo="0:50">
+    <div class="corpo">
+      <h2 class="titulo surge">Gestão e replanejamento</h2>
+      <ul class="riscos surge d1">
+        <li class="cab-tab"><div>Situação</div><div>Decisão</div><div>Efeito no resultado</div></li>
+        <li><div>Escopo maior que o tempo</div><div>Anotações, avaliação e administração para versões futuras</div><div>13 de 13 itens Must entregues</div></li>
+        <li><div>Hospedagem bloqueia SMTP</div><div>Envio de e-mail pela API do Brevo</div><div>Recuperação de senha funcionando no site</div></li>
+        <li><div>Testes de sistema adiados</div><div>Playwright no fim de cada sprint, a partir da Sprint 4</div><div>Defeito de 360 px achado e corrigido antes da entrega</div></li>
+        <li><div>Conflitos entre PRs da Sprint 5</div><div>Janela de estabilização e nova revisão do QA</div><div>Integração 3 dias depois, sem história de fora</div></li>
+      </ul>
+    </div>
+    <aside class="nota-apresentador">Responde ao ponto de gestão: não só os riscos, mas o que cada replanejamento mudou no produto. Os relatórios de situação de cada sprint estão no site.</aside>
+  </section>
+
+  <!-- 17 · ENCERRAMENTO -->
+  <section class="slide fim" data-tempo="—">
+    <div class="arte" role="img" aria-label="Arte do grupo Hopper"></div>
+    <div class="dir">
+      <blockquote class="surge">“The most dangerous phrase in the language is: we’ve always done it this way.”
+        <cite class="mono">— Grace Hopper</cite></blockquote>
+      <div class="obrigado surge d2">Obrigado.</div>
+      <ul class="equipe surge d3">
+        <li><strong>Pedro França</strong><span>Scrum Master e P.O.</span></li>
+        <li><strong>Pedro Rodrigues</strong><span>Qualidade</span></li>
+        <li><strong>Pedro Caldas</strong><span>Front-end e UX</span></li>
+        <li><strong>Felipe Lima</strong><span>Front-end e UX</span></li>
+        <li><strong>Matheus Ferraz</strong><span>Back-end</span></li>
+        <li><strong>Daniel Valle</strong><span>Back-end</span></li>
+        <li><strong>Juliana Pereira</strong><span>Banco de dados</span></li>
+        <li><strong>Yasmim Ayres</strong><span>Banco de dados e qualidade</span></li>
+      </ul>
+    </div>
+    <aside class="nota-apresentador">Voltar a este slide depois do site, para agradecer e abrir para perguntas.</aside>
+  </section>
+
+</div>
+
+<div id="progresso"></div>
+<div id="contador"><b id="atual">01</b> / <span id="total">00</span></div>
+<div id="ajuda">← → navegar · F tela cheia · N notas</div>
+<div id="notas"><header><span>Notas · <b id="notas-tempo"></b></span><span id="cronometro">00:00</span></header><div id="notas-texto"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  var palco = document.getElementById("palco");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var atual = 0;
+  var dois = function (n) { return (n < 10 ? "0" : "") + n; };
+  document.getElementById("total").textContent = dois(slides.length);
+
+  function escalar() {
+    var e = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    palco.style.transform = "scale(" + e + ") translate(-50%, -50%)";
+  }
+  window.addEventListener("resize", escalar);
+  escalar();
+
+  function ir(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[atual].classList.remove("ativo");
+    atual = i;
+    slides[atual].classList.add("ativo");
+    document.getElementById("atual").textContent = dois(atual + 1);
+    document.getElementById("progresso").style.width = ((atual + 1) / slides.length * 100) + "%";
+    var nota = slides[atual].querySelector(".nota-apresentador");
+    document.getElementById("notas-texto").textContent = nota ? nota.textContent : "";
+    document.getElementById("notas-tempo").textContent = "slide " + (atual + 1) + " · " + (slides[atual].dataset.tempo || "") + " min";
+    try { history.replaceState(null, "", "#" + (atual + 1)); } catch (e) {}
+  }
+
+  var inicial = parseInt((location.hash || "#1").slice(1), 10);
+  slides.forEach(function (s) { s.classList.remove("ativo"); });
+  atual = 0;
+  slides[0].classList.add("ativo");
+  ir(isNaN(inicial) ? 0 : inicial - 1);
+
+  window.addEventListener("hashchange", function () {
+    var n = parseInt(location.hash.slice(1), 10);
+    if (!isNaN(n) && n - 1 !== atual) ir(n - 1);
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var k = ev.key;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(k) >= 0) { ev.preventDefault(); ir(atual + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(k) >= 0) { ev.preventDefault(); ir(atual - 1); }
+    else if (k === "Home") ir(0);
+    else if (k === "End") ir(slides.length - 1);
+    else if (k === "f" || k === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen();
+    }
+    else if (k === "n" || k === "N") document.getElementById("notas").classList.toggle("aberto");
+  });
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("#notas")) return;
+    ir(ev.clientX > window.innerWidth / 3 ? atual + 1 : atual - 1);
+  });
+
+  // dica de teclas some depois de alguns segundos
+  setTimeout(function () { document.body.classList.remove("mostrar-ajuda"); }, 5000);
+
+  // cronômetro da apresentação (começa no primeiro avanço)
+  var inicio = null;
+  document.addEventListener("keydown", function () { if (!inicio) inicio = Date.now(); }, { once: true });
+  setInterval(function () {
+    if (!inicio) return;
+    var s = Math.floor((Date.now() - inicio) / 1000);
+    document.getElementById("cronometro").textContent = dois(Math.floor(s / 60)) + ":" + dois(s % 60);
+  }, 1000);
+})();
+</script>
+</body>
+</html>
